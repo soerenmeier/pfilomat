@@ -1,8 +1,8 @@
 //! The colours of the Pfilomat can (label green, can yellow) on poster
 //! paper, red only for busts and what isn't saved, and the building blocks
 //! every screen uses.
-//! Sizes are design px of the 1280 x 1920 portrait design, `u` turns them
-//! into window pixels.
+//! Sizes are design px of the 1280 x 1868 portrait design (the Surface
+//! Go 2 below gliss' 52 px bar), `u` turns them into window pixels.
 
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
@@ -35,7 +35,8 @@ pub const FONT: &str = "Archivo";
 pub const CONDENSED: &str = "Archivo Condensed";
 
 pub const DESIGN_WIDTH: f32 = 1280.0;
-pub const DESIGN_HEIGHT: f32 = 1920.0;
+/// the Surface's 1920 px minus gliss' bar
+pub const DESIGN_HEIGHT: f32 = 1868.0;
 
 /// window px per design px, set before each frame
 static SCALE: AtomicU32 = AtomicU32::new(0x3f80_0000);

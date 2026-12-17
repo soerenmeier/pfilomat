@@ -292,13 +292,13 @@ $('#connect-form').addEventListener('submit', async e => {
 // zoom instead of a transform: the layout then snaps to whole pixels,
 // so the keypad lines stay the same width everywhere
 function fit() {
-	const s = Math.min(innerWidth / 1280, innerHeight / 1920);
+	const s = Math.min(innerWidth / 1280, innerHeight / 1868);
 	const stage = $('#stage');
 	const f = s * devicePixelRatio;
 	stage.style.zoom = s;
 	// start the stage on a whole device pixel too
 	stage.style.marginLeft = `${Math.round((innerWidth / s - 1280) / 2 * f) / f}px`;
-	stage.style.marginTop = `${Math.round((innerHeight / s - 1920) / 2 * f) / f}px`;
+	stage.style.marginTop = `${Math.round((innerHeight / s - 1868) / 2 * f) / f}px`;
 }
 addEventListener('resize', () => {
 	fit();
@@ -861,7 +861,7 @@ function padLayout() {
 	const f = (parseFloat($('#stage').style.zoom) || 1) * devicePixelRatio;
 	const W = Math.round(1280 * f);
 	const top = Math.round(PAD.top * f);
-	const H = Math.round(1920 * f) - top;
+	const H = Math.round(1868 * f) - top;
 	$('#pad').style.top = `${top / f}px`;
 	const line = Math.max(1, Math.round(PAD.line * f));
 	// five equal key columns, each followed by a line (the last one off screen)

@@ -16,15 +16,15 @@
 	const links = $derived([
 		{
 			href: '/',
-			label: 'Übersicht',
-			active: path === '/' || path.startsWith('/spieler'),
+			label: 'Overview',
+			active: path === '/' || path.startsWith('/players'),
 		},
 		{
-			href: '/spiele',
-			label: 'Spiele',
-			active: path.startsWith('/spiel') && !path.startsWith('/spieler'),
+			href: '/matches',
+			label: 'Matches',
+			active: path.startsWith('/matches'),
 		},
-		{ href: '/profil', label: 'Profil', active: path === '/profil' },
+		{ href: '/profile', label: 'Profile', active: path === '/profile' },
 		...(session.user?.isAdmin
 			? [
 					{
@@ -56,7 +56,7 @@
 	</a>
 
 	{#if session.user}
-		<nav aria-label="Hauptmenü">
+		<nav aria-label="Main menu">
 			{#each links as l (l.href)}
 				<a
 					href={l.href}
@@ -69,7 +69,7 @@
 		</nav>
 
 		<div class="me">
-			<a href="/profil" class="me-face" title={session.user.name}>
+			<a href="/profile" class="me-face" title={session.user.name}>
 				<Avatar
 					name={session.user.name}
 					userId={session.user.id}
@@ -78,7 +78,7 @@
 				/>
 			</a>
 			<button type="button" class="logout" onclick={logout}>
-				Abmelden
+				Log out
 			</button>
 		</div>
 	{/if}
@@ -122,13 +122,17 @@
 		width: auto;
 	}
 
+	/* comic lettering like the title on the board */
 	.word {
-		font-size: 1.8rem;
-		font-weight: 900;
-		font-stretch: 62%;
-		letter-spacing: 0.01em;
+		font-family: 'Bangers', sans-serif;
+		font-size: 2.1rem;
+		letter-spacing: 0.03em;
 		text-transform: uppercase;
 		line-height: 1;
+		color: var(--yellow);
+		-webkit-text-stroke: 4px var(--ink);
+		paint-order: stroke fill;
+		text-shadow: 2px 2px 0 var(--ink);
 	}
 
 	nav {
@@ -155,8 +159,11 @@
 			}
 
 			&.active {
-				background-color: var(--ink);
-				color: var(--on-ink);
+				background-color: var(--yellow);
+				color: var(--ink);
+				border: var(--outline);
+				box-shadow: var(--shadow-small);
+				padding: calc(0.5rem - 3px) calc(0.95rem - 3px);
 			}
 		}
 	}
@@ -176,9 +183,11 @@
 	.logout {
 		padding: 0.45rem 0.9rem;
 		border-radius: 999px;
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		border: var(--outline);
+		box-shadow: var(--shadow-small);
+		background-color: var(--card);
 		font-size: 0.85rem;
-		font-weight: 700;
+		font-weight: 800;
 	}
 
 	main {

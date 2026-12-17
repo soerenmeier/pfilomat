@@ -123,26 +123,26 @@
 
 <div class="bar">
 	<h2>
-		Benutzer <span class="muted n">{all.length}</span>
+		Users <span class="muted n">{all.length}</span>
 	</h2>
 	{#if !creating}
 		<Button variant="primary" onclick={() => (creating = true)}>
-			Neuer Benutzer
+			New user
 		</Button>
 	{/if}
 </div>
 
 {#if creating}
 	<form class="card block" onsubmit={create}>
-		<h3>Neuer Benutzer</h3>
+		<h3>New user</h3>
 		<NewUserFields bind:user={newUser} />
 		{#if createError}
 			<p class="error" role="alert">{createError}</p>
 		{/if}
 		<div class="actions">
-			<Button type="submit" disabled={saving}>Anlegen</Button>
+			<Button type="submit" disabled={saving}>Add</Button>
 			<Button variant="outline" onclick={() => (creating = false)}>
-				Abbrechen
+				Cancel
 			</Button>
 		</div>
 	</form>
@@ -173,7 +173,7 @@
 						size="small"
 						onclick={() => edit(u)}
 					>
-						Bearbeiten
+						Edit
 					</Button>
 				{/if}
 			</div>
@@ -190,26 +190,26 @@
 							/>
 						</label>
 						<label>
-							<span class="eyebrow">Neues Passwort</span>
+							<span class="eyebrow">New password</span>
 							<input
 								type="password"
 								bind:value={editPassword}
 								minlength="8"
 								maxlength="72"
 								autocomplete="new-password"
-								placeholder="leer lassen = bleibt"
+								placeholder="empty = stays"
 							/>
 						</label>
 					</div>
 					<Switch
 						bind:checked={editAdmin}
-						hint="Darf Benutzer, Gäste und Geräte verwalten"
+						hint="Can manage users, guests and devices"
 					>
 						Admin
 					</Switch>
 					{#if editPassword}
 						<p class="muted hint">
-							Ein neues Passwort meldet {u.name} überall ab.
+							A new password logs {u.name} out everywhere.
 						</p>
 					{/if}
 					{#if editError}
@@ -217,14 +217,14 @@
 					{/if}
 					<div class="actions">
 						<Button type="submit" size="small" disabled={saving}>
-							Speichern
+							Save
 						</Button>
 						<Button
 							variant="outline"
 							size="small"
 							onclick={() => (editing = null)}
 						>
-							Abbrechen
+							Cancel
 						</Button>
 						{#if session.user?.id !== u.id}
 							<span class="spacer"></span>
@@ -235,14 +235,14 @@
 								onclick={() => remove(u)}
 							>
 								{confirming
-									? `${u.name} wirklich löschen?`
-									: 'Löschen'}
+									? `Really delete ${u.name}?`
+									: 'Delete'}
 							</Button>
 						{/if}
 					</div>
 					{#if confirming}
 						<p class="muted hint">
-							Geht nur, wenn {u.name} noch nie mitgespielt hat.
+							Only works if {u.name} has never played.
 						</p>
 					{/if}
 				</form>

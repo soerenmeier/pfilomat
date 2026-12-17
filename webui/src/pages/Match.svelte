@@ -58,9 +58,9 @@
 			value: i =>
 				percent(m.stats[i].checkoutRate, m.stats[i].doubleTries),
 		},
-		{ label: 'Höchstes Finish', value: i => orDash(m.stats[i].bestFinish) },
-		{ label: 'Bestes Leg (Darts)', value: i => orDash(m.stats[i].bestLeg) },
-		{ label: 'Höchste Aufnahme', value: i => orDash(m.stats[i].highVisit) },
+		{ label: 'Best finish', value: i => orDash(m.stats[i].bestFinish) },
+		{ label: 'Best leg (darts)', value: i => orDash(m.stats[i].bestLeg) },
+		{ label: 'Best visit', value: i => orDash(m.stats[i].highVisit) },
 		{
 			label: '180 · 140+ · 100+',
 			value: i =>
@@ -80,10 +80,10 @@
 		{m.settings.doubleOut ? 'Double-Out' : 'Single-Out'}
 	</h1>
 	{#if !m.ended}
-		<span class="live">läuft</span>
+		<span class="live">live</span>
 	{/if}
 	{#if archived}
-		<span class="archived">Archiviert</span>
+		<span class="archived">Archived</span>
 	{/if}
 	{#if session.user?.isAdmin}
 		<span class="admin">
@@ -93,10 +93,10 @@
 				disabled={archiving}
 				onclick={() => setArchived(!archived)}
 				title={archived
-					? 'Zählt wieder in der Statistik'
-					: 'Aus Statistik und Listen nehmen'}
+					? 'Counts in the stats again'
+					: 'Take it out of the stats and lists'}
 			>
-				{archived ? 'Zurückholen' : 'Archivieren'}
+				{archived ? 'Restore' : 'Archive'}
 			</Button>
 		</span>
 	{/if}
@@ -108,14 +108,14 @@
 
 {#if archived}
 	<p class="card archived-note">
-		Dieses Spiel ist archiviert: es zählt in keiner Statistik und steht in
-		keiner Liste, nur Admins können es öffnen.
+		This match is archived: it counts in no stats and is in no list, only
+		admins can open it.
 	</p>
 {/if}
 
 <section class="score" style:--cols={m.players.length}>
 	{#each m.players as p, i (p.key)}
-		<a href="/spieler/{p.key}" class="player" class:winner={won === i}>
+		<a href="/players/{p.key}" class="player" class:winner={won === i}>
 			<Avatar
 				name={p.name}
 				userId={p.userId}
@@ -138,7 +138,7 @@
 			<tr>
 				<th></th>
 				{#each names as n, i (i)}
-					<th><a href="/spieler/{m.players[i].key}">{n}</a></th>
+					<th><a href="/players/{m.players[i].key}">{n}</a></th>
 				{/each}
 			</tr>
 		</thead>
@@ -161,11 +161,11 @@
 			<div class="leg-head">
 				<h2>Leg {l + 1}</h2>
 				<p class="muted">
-					Anwurf {names[leg.starter]}
+					{names[leg.starter]} throws first
 					{#if leg.winner !== null}
-						· <b class="won">gewonnen von {names[leg.winner]}</b>
+						· <b class="won">won by {names[leg.winner]}</b>
 					{:else}
-						· noch offen
+						· still open
 					{/if}
 				</p>
 			</div>
@@ -174,7 +174,7 @@
 				<table class="visits">
 					<thead>
 						<tr>
-							<th class="round">Runde</th>
+							<th class="round">Round</th>
 							{#each names as n, i (i)}
 								<th class:starter={i === leg.starter}>{n}</th>
 							{/each}
@@ -219,7 +219,7 @@
 {/each}
 
 <p class="inputs muted">
-	{m.inputs} Eingaben auf dem Gerät getippt, davon {m.undos}× rückgängig.
+	{m.inputs} inputs typed on the device, {m.undos}× undone.
 </p>
 
 <style lang="scss">
@@ -243,6 +243,7 @@
 		padding: 0.2rem 0.7rem;
 		border-radius: 999px;
 		background-color: var(--yellow);
+		border: 2px solid var(--ink);
 		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.15em;
@@ -252,7 +253,7 @@
 	.archived {
 		padding: 0.15rem 0.65rem;
 		border-radius: 999px;
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		border: 2px solid var(--ink-soft);
 		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.15em;
@@ -289,34 +290,38 @@
 		padding: 1rem 0.5rem 0.9rem;
 		border-radius: var(--radius);
 		background-color: var(--card);
-		box-shadow: inset 0 0 0 3px var(--line);
+		border: var(--outline);
+		box-shadow: var(--shadow);
 		text-decoration: none;
-		transition: box-shadow 0.15s;
+		transition: background-color 0.15s;
 
 		&:hover {
-			box-shadow: inset 0 0 0 3px var(--ink);
+			background-color: var(--yellow-soft);
 		}
 
 		.chev {
 			color: var(--ink-soft);
 		}
 
+		/* the winner: halftone green, the legs in comic lettering */
 		&.winner {
-			background-color: var(--ink);
-			box-shadow: none;
-			color: var(--on-ink);
+			background: var(--dots), var(--green);
+			color: var(--on-green);
 
 			.legs {
 				color: var(--yellow);
+				-webkit-text-stroke: 5px var(--ink);
+				paint-order: stroke fill;
+				text-shadow: 3px 3px 0 var(--ink);
 			}
 
 			.eyebrow,
 			.chev {
-				color: var(--on-ink-soft);
+				color: var(--on-green-soft);
 			}
 
 			&:hover {
-				box-shadow: inset 0 0 0 3px var(--yellow);
+				background: var(--dots), var(--green-2);
 			}
 		}
 	}
@@ -330,8 +335,9 @@
 	}
 
 	.legs {
-		font-size: 3.4rem;
+		font-size: 3.2rem;
 		line-height: 0.9;
+		padding-top: 0.12em;
 	}
 
 	.stats {
@@ -419,7 +425,7 @@
 
 			&.starter::after {
 				content: ' •';
-				color: var(--yellow);
+				color: var(--orange);
 			}
 		}
 

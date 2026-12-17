@@ -84,7 +84,7 @@
 		{height}
 		viewBox="0 0 {width} {height}"
 		role="img"
-		aria-label="Durchschnitt pro Spiel"
+		aria-label="Average per match"
 		{onpointermove}
 		onpointerleave={() => (hover = null)}
 	>
@@ -200,8 +200,8 @@
 	}
 
 	.overall {
-		stroke: var(--yellow);
-		stroke-width: 2;
+		stroke: var(--orange);
+		stroke-width: 2.5;
 		stroke-dasharray: 6 4;
 	}
 
@@ -213,8 +213,8 @@
 
 	.line {
 		fill: none;
-		stroke: var(--ink);
-		stroke-width: 2;
+		stroke: var(--green);
+		stroke-width: 3;
 		stroke-linejoin: round;
 		stroke-linecap: round;
 	}
@@ -244,8 +244,10 @@
 		align-items: center;
 		padding: 0.35rem 0.7rem;
 		border-radius: 0.8rem;
-		background-color: var(--ink);
-		color: var(--on-ink);
+		background-color: var(--card);
+		border: var(--outline);
+		box-shadow: var(--shadow-small);
+		color: var(--ink);
 		font-size: 0.75rem;
 		white-space: nowrap;
 		pointer-events: none;
@@ -253,7 +255,7 @@
 		b {
 			font-size: 1.4rem;
 			line-height: 1;
-			color: var(--yellow);
+			padding-top: 0.15em;
 		}
 	}
 </style>

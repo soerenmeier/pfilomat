@@ -30,11 +30,7 @@
 </script>
 
 <figure class="board">
-	<svg
-		viewBox="-200 -200 400 400"
-		role="img"
-		aria-label="Treffer auf der Scheibe"
-	>
+	<svg viewBox="-200 -200 400 400" role="img" aria-label="Hits on the board">
 		<circle class="rim" r="198" />
 		{#each list as a, i (i)}
 			<path
@@ -63,20 +59,22 @@
 		<div class="info">
 			{#if info}
 				<b class="n">{info.label}</b>
-				<span>{info.hits}× · {share(info.hits, darts)} der Darts</span>
+				<span>
+					{info.hits}× · {share(info.hits, darts)} of the darts
+				</span>
 			{:else}
-				<span class="muted">Feld antippen für die Zahl</span>
+				<span class="muted">Tap a field for its number</span>
 			{/if}
 		</div>
 		<div class="legend">
-			<span class="zero" title="nie getroffen"></span>
+			<span class="zero" title="never hit"></span>
 			<span class="n">0</span>
 			<span class="scale" style:background={HEAT_GRADIENT}></span>
 			<span class="n">{max}×</span>
 		</div>
 		<p class="note muted">
-			Singles innen und aussen zählen zusammen, darum haben beide die
-			gleiche Farbe.
+			Inner and outer singles count together, so both have the same
+			colour.
 		</p>
 	</figcaption>
 </figure>
@@ -118,10 +116,9 @@
 	}
 
 	text {
-		fill: var(--on-ink);
-		font-size: 17px;
-		font-weight: 800;
-		font-stretch: 62%;
+		fill: var(--card);
+		font-family: 'Luckiest Guy', sans-serif;
+		font-size: 16px;
 		pointer-events: none;
 	}
 
@@ -158,13 +155,14 @@
 		height: 1rem;
 		border-radius: 0.3rem;
 		background-color: var(--card);
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		border: 2px solid var(--ink);
 	}
 
 	.scale {
 		flex: 1;
 		height: 0.8rem;
 		border-radius: 999px;
+		border: 2px solid var(--ink);
 	}
 
 	.note {

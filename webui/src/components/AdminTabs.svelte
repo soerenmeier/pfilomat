@@ -4,13 +4,13 @@
 	const { active }: { active: Tab } = $props();
 
 	const tabs: { id: Tab; href: string; label: string }[] = [
-		{ id: 'users', href: '/admin', label: 'Benutzer' },
-		{ id: 'guests', href: '/admin/gaeste', label: 'Gäste' },
-		{ id: 'devices', href: '/admin/geraete', label: 'Geräte' },
+		{ id: 'users', href: '/admin', label: 'Users' },
+		{ id: 'guests', href: '/admin/guests', label: 'Guests' },
+		{ id: 'devices', href: '/admin/devices', label: 'Devices' },
 	];
 </script>
 
-<p class="eyebrow">Nur für Admins</p>
+<p class="eyebrow">Admins only</p>
 <h1>Admin</h1>
 
 <nav aria-label="Admin">
@@ -35,7 +35,9 @@
 		margin-bottom: 1.2rem;
 		padding: 0.25rem;
 		border-radius: 999px;
-		background-color: var(--paper-2);
+		background-color: var(--card);
+		border: var(--outline);
+		box-shadow: var(--shadow-small);
 	}
 
 	a {
@@ -50,8 +52,8 @@
 		}
 
 		&.on {
-			background-color: var(--ink);
-			color: var(--yellow);
+			background-color: var(--yellow);
+			color: var(--ink);
 		}
 	}
 </style>

@@ -5,7 +5,7 @@
 <div class="card msg">
 	<p class="eyebrow">Bust</p>
 	<h1>{error?.message ?? error}</h1>
-	<a href="/">Zurück zur Übersicht</a>
+	<a href="/">Back to the overview</a>
 </div>
 
 <style lang="scss">

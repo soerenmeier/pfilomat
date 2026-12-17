@@ -102,13 +102,13 @@
 
 {#if created}
 	<section class="key" aria-live="polite">
-		<p class="eyebrow">Code für «{created.device.name}»</p>
+		<p class="eyebrow">Code for “{created.device.name}”</p>
 		<code class="n">{spaced(created.code)}</code>
 		<p class="key-text">
-			Diese 6 Ziffern in der Pfilomat-App auf dem Gerät eintippen. Der
-			Code gilt <b>einmal</b>
-			und bis {until(created.expiresAt)}; er wird nur jetzt gezeigt. Ist
-			er weg, beim Gerät «Neuer Code» wählen.
+			Type these 6 digits into the Pfilomat app on the device. The code
+			works <b>once</b>
+			and until {until(created.expiresAt)}; it is only shown now. If it is
+			lost, choose “New code” at the device.
 		</p>
 		<div class="key-actions">
 			<button
@@ -116,7 +116,7 @@
 				class="close"
 				onclick={() => (created = null)}
 			>
-				Fertig
+				Done
 			</button>
 		</div>
 	</section>
@@ -124,15 +124,15 @@
 
 <form class="card add" onsubmit={create}>
 	<label>
-		<span class="eyebrow">Neues Gerät</span>
+		<span class="eyebrow">New device</span>
 		<input
 			bind:value={name}
 			maxlength="40"
-			placeholder="z. B. Surface beim Board"
+			placeholder="e.g. Surface at the board"
 			required
 		/>
 	</label>
-	<Button type="submit" disabled={saving}>Anlegen</Button>
+	<Button type="submit" disabled={saving}>Add</Button>
 </form>
 
 {#if error}
@@ -140,12 +140,12 @@
 {/if}
 
 <h2>
-	Geräte <span class="muted n">{all.length}</span>
+	Devices <span class="muted n">{all.length}</span>
 </h2>
 
 {#if all.length === 0}
 	<p class="card empty">
-		Noch keine Geräte. Ohne Gerät kommen keine Spiele an.
+		No devices yet. Without a device no matches come in.
 	</p>
 {:else}
 	<ul class="devices">
@@ -154,13 +154,13 @@
 				<div class="who">
 					<b>{d.name}</b>
 					<span class="muted">
-						Zuletzt verbunden: {ago(d.lastSeen)} · angelegt {formatPlainDate(
+						Last seen: {ago(d.lastSeen)} · added {formatPlainDate(
 							d.createdAt * 1000,
 						)}
 					</span>
 					{#if d.codeExpires !== null}
 						<span class="muted">
-							Code offen bis {until(d.codeExpires)}
+							Code open until {until(d.codeExpires)}
 						</span>
 					{/if}
 				</div>
@@ -172,7 +172,7 @@
 							disabled={saving}
 							onclick={() => newCode(d)}
 						>
-							Neu verbinden?
+							Connect anew?
 						</Button>
 						<Button
 							variant="outline"
@@ -180,7 +180,7 @@
 							disabled={saving}
 							onclick={() => (recoding = null)}
 						>
-							Nein
+							No
 						</Button>
 					{:else if confirming === d.id}
 						<Button
@@ -189,7 +189,7 @@
 							disabled={saving}
 							onclick={() => remove(d)}
 						>
-							Wirklich entfernen?
+							Really remove?
 						</Button>
 						<Button
 							variant="outline"
@@ -197,23 +197,23 @@
 							disabled={saving}
 							onclick={() => (confirming = null)}
 						>
-							Nein
+							No
 						</Button>
 					{:else}
 						<Button
 							variant="outline"
 							size="small"
-							title="Das Gerät muss sich mit dem neuen Code neu verbinden"
+							title="The device has to connect again with the new code"
 							onclick={() => newCode(d)}
 						>
-							Neuer Code
+							New code
 						</Button>
 						<Button
 							variant="outline"
 							size="small"
 							onclick={() => remove(d)}
 						>
-							Entfernen
+							Remove
 						</Button>
 					{/if}
 				</div>
@@ -221,8 +221,8 @@
 		{/each}
 	</ul>
 	<p class="muted hint">
-		Ein entferntes Gerät kann nichts mehr senden, seine Spiele bleiben. Ein
-		neuer Code trennt das Gerät, bis es den Code eintippt.
+		A removed device can't send anything anymore, its matches stay. A new
+		code disconnects the device until it types the code.
 	</p>
 {/if}
 

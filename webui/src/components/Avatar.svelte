@@ -9,7 +9,7 @@
 		avatar?: number | null;
 		/** in rem */
 		size?: number;
-		/** a yellow ring, like the thrower on the device */
+		/** a yellow ring, like the thrower on the board */
 		ring?: boolean;
 	};
 
@@ -60,11 +60,13 @@
 		flex: none;
 		border-radius: 50%;
 		overflow: hidden;
-		background-color: var(--ink-2);
-		color: var(--on-ink);
+		background-color: var(--green);
+		color: var(--on-green);
+		border: 2px solid var(--ink);
 	}
 
 	.ring {
+		border-width: 3px;
 		box-shadow: 0 0 0 0.25rem var(--yellow);
 	}
 
@@ -76,8 +78,9 @@
 	}
 
 	.initials {
-		font-stretch: 62%;
-		font-weight: 800;
+		font-family: 'Bangers', sans-serif;
+		font-size: 1.15em;
+		letter-spacing: 0.02em;
 		line-height: 1;
 	}
 </style>

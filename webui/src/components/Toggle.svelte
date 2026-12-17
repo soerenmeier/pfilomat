@@ -27,7 +27,9 @@
 		display: inline-flex;
 		padding: 0.25rem;
 		border-radius: 999px;
-		background-color: var(--paper-2);
+		background-color: var(--card);
+		border: var(--outline);
+		box-shadow: var(--shadow-small);
 	}
 
 	button {
@@ -39,8 +41,8 @@
 		color: var(--ink-soft);
 
 		&.on {
-			background-color: var(--ink);
-			color: var(--yellow);
+			background-color: var(--yellow);
+			color: var(--ink);
 		}
 	}
 </style>

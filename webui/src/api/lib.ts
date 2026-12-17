@@ -42,7 +42,7 @@ async function send(
 			err = new ApiError(obj.message, obj.error);
 		} catch (_e) {
 			// a proxy's page or a plain text error, statusText is empty on http/2
-			err = new ApiError(resp.statusText || `Fehler ${resp.status}`);
+			err = new ApiError(resp.statusText || `Error ${resp.status}`);
 		}
 
 		// the session expired or was ended, log in again

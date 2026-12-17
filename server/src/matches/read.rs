@@ -286,9 +286,7 @@ async fn list(
 	// may have archived it since
 	if let Some(after) = &q.after {
 		let at = all.iter().position(|m| m.id == *after).ok_or_else(|| {
-			Error::Invalid(
-				"Das Spiel ist nicht mehr da, lade die Seite neu".into(),
-			)
+			Error::Invalid("The match is gone, reload the page".into())
 		})?;
 		all.truncate(at);
 	}

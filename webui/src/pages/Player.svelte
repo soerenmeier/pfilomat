@@ -44,12 +44,12 @@
 	/** the choice goes into the url, so reload and back keep it */
 	function choose(s: number) {
 		const url =
-			`/spieler/${encodeURIComponent(p.key)}` + (s ? `?start=${s}` : '');
+			`/players/${encodeURIComponent(p.key)}` + (s ? `?start=${s}` : '');
 		router.open(url, {}, { scrollY: window.scrollY });
 	}
 
 	const options = $derived([
-		{ value: 0, label: 'Alle' },
+		{ value: 0, label: 'All' },
 		...p.byStart.map(([s]) => ({ value: s, label: String(s) })),
 	]);
 
@@ -79,37 +79,37 @@
 <header class="head">
 	<Avatar name={p.name} userId={p.userId} avatar={p.avatar} size={5.5} ring />
 	<div>
-		<p class="eyebrow">{p.guest ? 'Gast' : 'Spieler'}</p>
+		<p class="eyebrow">{p.guest ? 'Guest' : 'Player'}</p>
 		<h1>{p.name}</h1>
 		<p class="muted">
 			{stats.matches}
-			{stats.matches === 1 ? 'Spiel' : 'Spiele'} · {stats.darts} Darts
+			{stats.matches === 1 ? 'match' : 'matches'} · {stats.darts} darts
 		</p>
 	</div>
 </header>
 
 <div class="bar">
 	{#if p.byStart.length > 1}
-		<Toggle label="Spielart" {options} value={start} onchange={choose} />
+		<Toggle label="Game" {options} value={start} onchange={choose} />
 	{/if}
 	{#if stats.darts > 0}
-		<nav class="jump" aria-label="Auf dieser Seite">
-			<a href="#trefferbild">Trefferbild ↓</a>
-			<a href="#verlauf">Verlauf ↓</a>
-			<a href="#spiele">Spiele ↓</a>
+		<nav class="jump" aria-label="On this page">
+			<a href="#hits">Hits ↓</a>
+			<a href="#curve">Curve ↓</a>
+			<a href="#matches">Matches ↓</a>
 		</nav>
 	{/if}
 </div>
 
 {#if stats.darts === 0}
-	<p class="card empty">Noch keine Darts geworfen.</p>
+	<p class="card empty">No darts thrown yet.</p>
 {:else}
 	<section class="tiles">
 		<Stat
 			lead
 			label="Ø 3 Darts"
 			value={avg(stats.average)}
-			sub="{stats.points} Punkte"
+			sub="{stats.points} points"
 		/>
 		<Stat
 			label="First 9 Ø"
@@ -118,21 +118,21 @@
 		<Stat
 			label="Checkout"
 			value={percent(stats.checkoutRate, stats.doubleTries)}
-			sub="{stats.checkouts} von {stats.doubleTries} Darts auf ein Finish"
+			sub="{stats.checkouts} of {stats.doubleTries} darts at a finish"
 		/>
-		<Stat label="Höchstes Finish" value={orDash(stats.bestFinish)} />
+		<Stat label="Best finish" value={orDash(stats.bestFinish)} />
 		<Stat
-			label="Bestes Leg"
+			label="Best leg"
 			value={orDash(stats.bestLeg)}
-			sub={stats.bestLeg ? 'Darts' : 'noch kein Leg gewonnen'}
+			sub={stats.bestLeg ? 'darts' : 'no leg won yet'}
 		/>
 		<Stat
 			label="180 · 140+ · 100+"
 			value="{stats.max} · {stats.tonForties} · {stats.tons}"
-			sub="Höchste Aufnahme {stats.highVisit}"
+			sub="Best visit {stats.highVisit}"
 		/>
 		<Stat
-			label="Legs gewonnen"
+			label="Legs won"
 			value="{stats.legsWon}/{stats.legs}"
 			sub={stats.legs
 				? `${Math.round((stats.legsWon / stats.legs) * 100)} %`
@@ -141,18 +141,18 @@
 		<Stat
 			label="Busts"
 			value={stats.busts}
-			sub="von {stats.visits} Aufnahmen"
+			sub="of {stats.visits} visits"
 		/>
 	</section>
 
-	<section class="card block board" id="trefferbild">
+	<section class="card block board" id="hits">
 		<div class="board-map">
-			<h2>Wohin die Darts gehen</h2>
+			<h2>Where the darts go</h2>
 			<Board hits={stats.hits} darts={stats.darts} />
 		</div>
 
 		<div class="favs">
-			<h3 class="eyebrow">Lieblingsfelder</h3>
+			<h3 class="eyebrow">Favourite fields</h3>
 			<ol>
 				{#each favs as f, i (f.segment)}
 					<li>
@@ -176,29 +176,29 @@
 			</ol>
 
 			<div class="misses">
-				<span class="eyebrow">Daneben</span>
+				<span class="eyebrow">Missed</span>
 				<b class="n">{misses}×</b>
 				<small class="muted">
-					{share(misses, stats.darts)} der Darts
+					{share(misses, stats.darts)} of the darts
 				</small>
 			</div>
 		</div>
 	</section>
 
-	<section class="card block" id="verlauf">
-		<h2>Durchschnitt pro Spiel</h2>
+	<section class="card block" id="curve">
+		<h2>Average per match</h2>
 		{#if averages.length > 1}
 			<AverageChart points={averages} overall={stats.average} />
 		{:else}
-			<p class="muted">Ab zwei Spielen gibt es hier eine Kurve.</p>
+			<p class="muted">From two matches on there is a curve here.</p>
 		{/if}
 	</section>
 {/if}
 
-<section class="matches" id="spiele">
-	<h2>Spiele</h2>
+<section class="matches" id="matches">
+	<h2>Matches</h2>
 	{#if matches.length === 0}
-		<p class="card empty">Keine Spiele.</p>
+		<p class="card empty">No matches.</p>
 	{:else}
 		<MatchList {matches} />
 	{/if}
@@ -212,8 +212,8 @@
 		margin: 0.3rem 0 1.4rem 0.25rem;
 
 		h1 {
-			margin: 0.15rem 0 0.25rem;
-			font-size: 2.4rem;
+			margin: 0.3rem 0 0.2rem;
+			font-size: 2.6rem;
 		}
 	}
 
@@ -234,13 +234,14 @@
 			flex: none;
 			padding: 0.4rem 0.8rem;
 			border-radius: 999px;
-			box-shadow: inset 0 0 0 2px var(--ink-faint);
+			border: 2px solid var(--ink);
+			background-color: var(--card);
 			font-size: 0.85rem;
 			font-weight: 800;
 			text-decoration: none;
 
 			&:hover {
-				box-shadow: inset 0 0 0 2px var(--ink);
+				background-color: var(--yellow-soft);
 			}
 		}
 	}
@@ -342,6 +343,7 @@
 		padding: 0.8rem 1rem;
 		border-radius: 1.2rem;
 		background-color: var(--paper-2);
+		border: 2px solid var(--ink);
 
 		b {
 			font-size: 1.6rem;

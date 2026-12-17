@@ -50,7 +50,7 @@
 	let userId = $state<number | null>(null);
 	let confirming = $state(false);
 
-	const games = (n: number) => `${n} ${n === 1 ? 'Spiel' : 'Spiele'}`;
+	const games = (n: number) => `${n} ${n === 1 ? 'match' : 'matches'}`;
 
 	function start(g: Guest, action: 'user' | 'merge') {
 		open = { id: g.id, action };
@@ -85,7 +85,7 @@
 			allUsers = [...allUsers, res.user].sort((a, b) =>
 				a.name.localeCompare(b.name),
 			);
-			done = `${res.user.name} ist jetzt ein Benutzer (@${res.user.username}), ${games(res.matches)} übernommen.`;
+			done = `${res.user.name} is a user now (@${res.user.username}), ${games(res.matches)} taken over.`;
 			open = null;
 		} catch (e) {
 			error = message(e);
@@ -106,7 +106,7 @@
 			const res = await mergeGuest(g.id, userId);
 			const user = allUsers.find(u => u.id === userId);
 			all = all.filter(o => o.id !== g.id);
-			done = `${games(res.matches)} von ${g.name} gehören jetzt ${user?.name ?? 'dem Benutzer'}.`;
+			done = `${games(res.matches)} of ${g.name} belong to ${user?.name ?? 'the user'} now.`;
 			open = null;
 		} catch (e) {
 			error = message(e);
@@ -121,9 +121,8 @@
 <AdminTabs active="guests" />
 
 <p class="intro muted">
-	Gäste legt das Surface ohne Login an. Spielt ein Gast öfter, kann er hier
-	ein Benutzer werden, oder seine Spiele gehören einem Benutzer, der als Gast
-	gespielt hat.
+	The Surface adds guests without a login. A guest who plays more often can
+	become a user here, or their matches go to a user who played as a guest.
 </p>
 
 {#if done}
@@ -131,23 +130,23 @@
 {/if}
 
 <h2>
-	Gäste <span class="muted n">{all.length}</span>
+	Guests <span class="muted n">{all.length}</span>
 </h2>
 
 {#if all.length === 0}
-	<p class="card empty">Keine Gäste.</p>
+	<p class="card empty">No guests.</p>
 {:else}
 	<ul class="guests">
 		{#each all as g (g.id)}
 			{@const isOpen = open?.id === g.id}
 			<li class="card guest">
 				<div class="row">
-					<a href="/spieler/g{encodeURIComponent(g.id)}" class="who">
+					<a href="/players/g{encodeURIComponent(g.id)}" class="who">
 						<Avatar name={g.name} size={3} />
 						<span class="text">
 							<b>{g.name}</b>
 							<span class="muted">
-								{games(g.matches)} · angelegt {ago(g.createdAt)}
+								{games(g.matches)} · added {ago(g.createdAt)}
 							</span>
 						</span>
 					</a>
@@ -157,7 +156,7 @@
 								size="small"
 								onclick={() => start(g, 'user')}
 							>
-								Zu Benutzer machen
+								Make a user
 							</Button>
 							<Button
 								variant="outline"
@@ -165,7 +164,7 @@
 								onclick={() => start(g, 'merge')}
 								disabled={allUsers.length === 0}
 							>
-								Einem Benutzer zuordnen
+								Give to a user
 							</Button>
 						</div>
 					{/if}
@@ -173,10 +172,9 @@
 
 				{#if isOpen && open?.action === 'user'}
 					<form class="panel" onsubmit={e => toUser(e, g)}>
-						<h3>Zu Benutzer machen</h3>
+						<h3>Make a user</h3>
 						<p class="muted hint">
-							{g.name} bekommt ein Login, alle {games(g.matches)} gehen
-							mit.
+							{g.name} gets a login, all {games(g.matches)} come along.
 						</p>
 						<NewUserFields bind:user={newUser} />
 						{#if error}
@@ -188,26 +186,26 @@
 								size="small"
 								disabled={saving}
 							>
-								Benutzer anlegen
+								Add the user
 							</Button>
 							<Button
 								variant="outline"
 								size="small"
 								onclick={close}
 							>
-								Abbrechen
+								Cancel
 							</Button>
 						</div>
 					</form>
 				{:else if isOpen && open?.action === 'merge'}
 					<form class="panel" onsubmit={e => merge(e, g)}>
-						<h3>Einem Benutzer zuordnen</h3>
+						<h3>Give to a user</h3>
 						<p class="muted hint">
-							Wenn {g.name} eigentlich ein Benutzer ist: die Spiele
-							gehen zu ihm, der Gast verschwindet.
+							When {g.name} is really a user: the matches go to them,
+							the guest disappears.
 						</p>
 						<label>
-							<span class="eyebrow">Benutzer</span>
+							<span class="eyebrow">User</span>
 							<select
 								bind:value={userId}
 								required
@@ -215,7 +213,7 @@
 								onchange={() => (error = null)}
 							>
 								<option value={null} disabled>
-									Benutzer wählen …
+									Choose a user …
 								</option>
 								{#each allUsers as u (u.id)}
 									<option value={u.id}>
@@ -226,9 +224,8 @@
 						</label>
 						{#if confirming && chosen}
 							<p class="confirm" role="alert">
-								Alle {games(g.matches)} von {g.name} gehören dann
-								{chosen.name}. Das lässt sich nicht rückgängig
-								machen.
+								All {games(g.matches)} of {g.name} then belong to
+								{chosen.name}. This can't be undone.
 							</p>
 						{/if}
 						{#if error}
@@ -242,14 +239,14 @@
 									size="small"
 									disabled={saving}
 								>
-									Ja, zuordnen
+									Yes, give them
 								</Button>
 								<Button
 									variant="outline"
 									size="small"
 									onclick={() => (confirming = false)}
 								>
-									Zurück
+									Back
 								</Button>
 							{:else}
 								<Button
@@ -257,14 +254,14 @@
 									size="small"
 									disabled={userId === null}
 								>
-									Zuordnen
+									Give
 								</Button>
 								<Button
 									variant="outline"
 									size="small"
 									onclick={close}
 								>
-									Abbrechen
+									Cancel
 								</Button>
 							{/if}
 						</div>

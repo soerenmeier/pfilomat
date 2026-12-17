@@ -89,12 +89,12 @@ export function numberAt(k: number, r: number): { x: number; y: number } {
 	return { x: r * Math.sin(a), y: -r * Math.cos(a) };
 }
 
-/** light yellow to the dark green of the can, darker is more */
+/** the colours of a comic burst: light yellow to red, hotter is more */
 const STOPS: [number, [number, number, number]][] = [
-	[0, [250, 231, 160]],
-	[0.4, [246, 196, 42]],
-	[0.75, [106, 132, 52]],
-	[1, [19, 48, 28]],
+	[0, [255, 243, 196]],
+	[0.4, [255, 208, 42]],
+	[0.75, [247, 148, 29]],
+	[1, [232, 67, 43]],
 ];
 
 /** the colour of t between 0 and 1 */
@@ -109,7 +109,7 @@ export function heat(t: number): string {
 			return `rgb(${c.join(',')})`;
 		}
 	}
-	return 'rgb(19,48,28)';
+	return 'rgb(232,67,43)';
 }
 
 /** the legend as a css gradient */

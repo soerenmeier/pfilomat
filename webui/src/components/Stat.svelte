@@ -4,7 +4,7 @@
 		value: string | number;
 		/** small text below the number */
 		sub?: string;
-		/** the dark tile with the yellow number, for the main one */
+		/** the green halftone tile with the yellow number, for the main one */
 		lead?: boolean;
 	};
 
@@ -13,7 +13,8 @@
 
 <div class="stat" class:lead>
 	<span class="eyebrow">{label}</span>
-	<b class="n">{value}</b>
+	<!-- several numbers in one (180 · 140+ · 100+) are smaller, on one line -->
+	<b class="n" class:long={String(value).length > 7}>{value}</b>
 	{#if sub}
 		<small>{sub}</small>
 	{/if}
@@ -25,15 +26,22 @@
 		flex-direction: column;
 		gap: 0.2rem;
 		padding: 1rem 1.1rem 1.05rem;
-		border-radius: 1.5rem;
+		border-radius: var(--radius);
 		background-color: var(--card);
-		box-shadow: inset 0 0 0 3px var(--line);
+		border: var(--outline);
+		box-shadow: var(--shadow);
 		min-width: 0;
 	}
 
 	b {
-		font-size: 2.6rem;
+		font-size: 2.4rem;
 		line-height: 1;
+		padding-top: 0.15em;
+		white-space: nowrap;
+
+		&.long {
+			font-size: 1.7rem;
+		}
 	}
 
 	small {
@@ -42,17 +50,19 @@
 	}
 
 	.lead {
-		background-color: var(--ink);
-		box-shadow: none;
-		color: var(--on-ink);
+		background: var(--dots), var(--green);
+		color: var(--on-green);
 
 		.eyebrow,
 		small {
-			color: var(--on-ink-soft);
+			color: var(--on-green-soft);
 		}
 
 		b {
 			color: var(--yellow);
+			-webkit-text-stroke: 4px var(--ink);
+			paint-order: stroke fill;
+			text-shadow: 3px 3px 0 var(--ink);
 		}
 	}
 </style>

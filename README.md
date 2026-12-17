@@ -21,8 +21,8 @@ bar), every input is stored on a server so the players can look at how they play
 
 ## How the device talks to the server
 
-An admin adds a device in the webui (Admin → Geräte) and gets a 6 digit
-setup code, valid for an hour and only once ("Neuer Code" makes another and
+An admin adds a device in the webui (Admin → Devices) and gets a 6 digit
+setup code, valid for an hour and only once ("New code" makes another and
 ends the device's old key). The app asks for it on the first start and trades
 it for its key (`POST /api/device/pair {code}`, wrong codes are limited per
 ip, and 50 wrong ones from all ips within 15 minutes end every open code,

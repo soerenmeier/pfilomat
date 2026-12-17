@@ -41,11 +41,11 @@
 		class="pick"
 		onclick={() => input.click()}
 		disabled={loading}
-		aria-label="Porträt von {user.name} ändern"
+		aria-label="Change the portrait of {user.name}"
 	>
 		<Avatar name={user.name} userId={user.id} avatar={user.avatar} {size} />
 		<span class="badge">
-			{loading ? '…' : user.avatar ? 'Ändern' : 'Foto'}
+			{loading ? '…' : user.avatar ? 'Change' : 'Photo'}
 		</span>
 	</button>
 	<input

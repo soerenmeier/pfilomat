@@ -24,7 +24,7 @@ on appends to the same match.
 - `PFILOMAT_SERVER`: the server, default `https://pfil.omat.li`
 - `PFILOMAT_DEVICE_KEY`: the key of this device, skips the connect screen
   (a key comes from `POST /api/device/pair {"code": "123456"}` with a code
-  from Admin → Geräte in the webui). A key got with the setup code wins
+  from Admin → Devices in the webui). A key got with the setup code wins
   over it, so a device paired anew keeps its new key; delete `device.json`
   to use this one again.
 - `PFILOMAT_DATA`: where the key got with the setup code is kept

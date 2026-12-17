@@ -10,12 +10,12 @@
 	<table>
 		<thead>
 			<tr>
-				<th class="date">Datum</th>
-				<th class="mode">Spiel</th>
-				<th class="players">Spieler</th>
+				<th class="date">Date</th>
+				<th class="mode">Game</th>
+				<th class="players">Players</th>
 				<th class="legs">Legs</th>
-				<th class="winner">Sieger</th>
-				<th class="chev"><span class="sr-only">Öffnen</span></th>
+				<th class="winner">Winner</th>
+				<th class="chev"><span class="sr-only">Open</span></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -25,7 +25,7 @@
 					<td class="date">
 						<!-- covers the whole row, the players are links above it -->
 						<a
-							href="/spiel/{encodeURIComponent(m.id)}"
+							href="/matches/{encodeURIComponent(m.id)}"
 							class="open"
 						>
 							<span class="day">{formatDay(shownAt(m))}</span>
@@ -37,17 +37,17 @@
 					<td class="mode">
 						<span class="tag n">{m.settings.start}</span>
 						{#if !m.ended}
-							<span class="live small">läuft</span>
+							<span class="live small">live</span>
 						{/if}
 						{#if m.archived}
-							<span class="archived-tag">archiviert</span>
+							<span class="archived-tag">archived</span>
 						{/if}
 					</td>
 					<td class="players">
 						<ul>
 							{#each m.players as p, i (p.key)}
 								<li class:won={w === i}>
-									<a href="/spieler/{p.key}" class="player">
+									<a href="/players/{p.key}" class="player">
 										<Avatar
 											name={p.name}
 											userId={p.userId}
@@ -56,7 +56,7 @@
 										/>
 										<span class="name">{p.name}</span>
 										{#if p.guest}
-											<span class="guest" title="Gast">
+											<span class="guest" title="Guest">
 												G
 											</span>
 										{/if}
@@ -74,7 +74,7 @@
 					</td>
 					<td class="winner">
 						{#if !m.ended}
-							<span class="live">läuft</span>
+							<span class="live">live</span>
 						{:else if w !== null}
 							{@const p = m.players[w]}
 							<span class="champ">
@@ -101,7 +101,6 @@
 <style lang="scss">
 	.wrap {
 		padding: 0.3rem 0.6rem;
-		border-radius: 1.5rem;
 	}
 
 	table {
@@ -116,7 +115,7 @@
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		text-align: left;
-		color: var(--ink-soft);
+		color: var(--red);
 		white-space: nowrap;
 	}
 
@@ -127,7 +126,7 @@
 		transition: background-color 0.12s;
 
 		&:hover {
-			background-color: var(--paper);
+			background-color: var(--yellow-soft);
 
 			.chev {
 				color: var(--ink);
@@ -195,9 +194,10 @@
 		display: inline-block;
 		padding: 0.05rem 0.5rem;
 		border-radius: 0.5rem;
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
-		font-size: 1.1rem;
-		color: var(--ink-soft);
+		border: 2px solid var(--ink);
+		background-color: var(--card);
+		font-size: 1rem;
+		padding-top: 0.15rem;
 	}
 
 	.live {
@@ -205,6 +205,7 @@
 		padding: 0.15rem 0.6rem;
 		border-radius: 999px;
 		background-color: var(--yellow);
+		border: 2px solid var(--ink);
 		font-size: 0.68rem;
 		font-weight: 800;
 		letter-spacing: 0.15em;

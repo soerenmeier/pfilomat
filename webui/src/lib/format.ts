@@ -1,27 +1,40 @@
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = [
+	'Jan',
+	'Feb',
+	'Mar',
+	'Apr',
+	'May',
+	'Jun',
+	'Jul',
+	'Aug',
+	'Sep',
+	'Oct',
+	'Nov',
+	'Dec',
+];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** milliseconds -> "Sa, 31.10.2026" */
+/** milliseconds -> "Sat, 31 Oct 2026" */
 export function formatDate(ms: number): string {
 	const d = new Date(ms);
-	return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+	return `${WEEKDAYS[d.getDay()]}, ${formatPlainDate(ms)}`;
 }
 
-/** milliseconds -> "Sa 12.12.", "Sa 12.12.25" in another year */
+/** milliseconds -> "Sat 12 Dec", "Sat 12 Dec 25" in another year */
 export function formatDay(ms: number): string {
 	const d = new Date(ms);
 	const year =
 		d.getFullYear() === new Date().getFullYear()
 			? ''
-			: String(d.getFullYear() % 100);
-	return `${WEEKDAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${year}`;
+			: ` ${pad(d.getFullYear() % 100)}`;
+	return `${WEEKDAYS[d.getDay()]} ${formatShortDate(ms)}${year}`;
 }
 
-/** milliseconds -> "31.10.2026" */
+/** milliseconds -> "31 Oct 2026" */
 export function formatPlainDate(ms: number): string {
-	const d = new Date(ms);
-	return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+	return `${formatShortDate(ms)} ${new Date(ms).getFullYear()}`;
 }
 
 /** n of all -> "12.5 %", none -> "–" */
@@ -35,21 +48,21 @@ export function formatTime(ms: number): string {
 	return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** milliseconds -> "31.10." */
+/** milliseconds -> "31 Oct" */
 export function formatShortDate(ms: number): string {
 	const d = new Date(ms);
-	return `${d.getDate()}.${d.getMonth() + 1}.`;
+	return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
-/** seconds -> "vor 5 Min.", "gestern", "31.10.2026" */
+/** seconds -> "5 min ago", "yesterday", "31 Oct 2026" */
 export function ago(secs: number | null): string {
-	if (secs === null) return 'noch nie';
+	if (secs === null) return 'never';
 	const diff = Date.now() / 1000 - secs;
-	if (diff < 90) return 'gerade eben';
-	if (diff < 3600) return `vor ${Math.round(diff / 60)} Min.`;
-	if (diff < 24 * 3600) return `vor ${Math.round(diff / 3600)} Std.`;
-	if (diff < 2 * 24 * 3600) return 'gestern';
-	if (diff < 7 * 24 * 3600) return `vor ${Math.floor(diff / 86400)} Tagen`;
+	if (diff < 90) return 'just now';
+	if (diff < 3600) return `${Math.round(diff / 60)} min ago`;
+	if (diff < 24 * 3600) return `${Math.round(diff / 3600)} h ago`;
+	if (diff < 2 * 24 * 3600) return 'yesterday';
+	if (diff < 7 * 24 * 3600) return `${Math.floor(diff / 86400)} days ago`;
 	return formatPlainDate(secs * 1000);
 }
 

@@ -169,9 +169,8 @@ impl Devices {
 		if !self.fails.try_begin(keys) {
 			return Err(Error::TooManyCodes);
 		}
-		let wrong = || {
-			Error::Invalid("Der Code stimmt nicht oder ist abgelaufen".into())
-		};
+		let wrong =
+			|| Error::Invalid("The code is wrong or has expired".into());
 		let code = code.trim();
 		if code.len() != 6 || !code.chars().all(|c| c.is_ascii_digit()) {
 			return Err(wrong());

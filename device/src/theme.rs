@@ -1,7 +1,7 @@
 //! Pop art of the Pfilomat can: black ink outlines with hard shadows on
-//! cream paper, halftone green, can yellow and orange; red only for busts,
-//! deleting and what isn't saved. And the building blocks every screen
-//! uses.
+//! cream paper, halftone green, can yellow and orange; red for busts,
+//! deleting, what isn't saved and as the accent of small labels, never for
+//! keys or states. And the building blocks every screen uses.
 //! Sizes are design px, `u` turns them into window pixels. The Surface
 //! Go 2 below gliss' 52 px bar is 1280 x 1868 upright and 1920 x 1228
 //! turned; the window's shape picks the design.

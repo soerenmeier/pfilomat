@@ -17,8 +17,8 @@
 }
 
 /* pop art of the Pfilomat can: black ink outlines with hard shadows on cream
-   paper, halftone green, can yellow and orange; red only for busts and
-   deleting */
+   paper, halftone green, can yellow and orange; red for busts, deleting
+   and as the accent of small labels, never for keys or states */
 :root {
 	--paper: #fbf1d6;
 	--paper-2: #f1e2b8;

@@ -45,10 +45,13 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   inputs in memory only and resumes the open match from the server (the
   office has wifi, operator's decision).
 - Look (board app): pop art of the Pfilomat can, cream paper, black
-  outlines with hard shadows, halftone green, can yellow and orange; red
-  only for errors, busts and deleting. Numbers in Luckiest Guy, shouting
-  words (headlines, bursts) in Bangers, text in Archivo. English texts in
-  the board app; the webui is still German.
+  outlines with hard shadows, halftone green, can yellow and orange. Red
+  for errors, busts and deleting, and as the accent of small caps labels
+  (eyebrows, "starts", "Next up", fact and table headers) and the place
+  sticker; never for keys, buttons or states (Double and Triple stay
+  yellow and orange). Numbers in Luckiest Guy, shouting words (headlines,
+  bursts) in Bangers, text in Archivo. English texts in the board app;
+  the webui is still German.
 - Rust is formatted with `cargo fmt` (hard tabs, max width 80) and has to
   pass `cargo clippy --all-targets` without warnings and `cargo test`.
   Svelte and TypeScript use prettier (`npm run format`, tabs, single

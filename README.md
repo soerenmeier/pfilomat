@@ -1,8 +1,8 @@
 # Pfilomat
 
 Pfilomat is a darts scoring system. The scores are typed on a Surface Go 2
-at the board (portrait 1280 x 1868 below gliss' bar), every input is stored on a server so
-the players can look at how they played on a website.
+at the board (portrait 1280 x 1868 below gliss' bar), every input is stored
+on a server so the players can look at how they played on a website.
 
 - `app/` the app at the board: plain HTML, CSS and JS, served under
   `/app/`. It needs a device key, works offline and sends each match to the

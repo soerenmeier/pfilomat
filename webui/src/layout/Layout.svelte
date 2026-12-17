@@ -141,6 +141,10 @@
 		gap: 0.3rem;
 		overflow-x: auto;
 		scrollbar-width: none;
+		/* the scrolling cuts off what sticks out: room for the hard shadow
+		   of the active tab */
+		padding: 0 4px 4px 0;
+		margin-bottom: -4px;
 
 		@media (min-width: 48rem) {
 			justify-content: center;

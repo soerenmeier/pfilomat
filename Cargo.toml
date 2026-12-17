@@ -1,6 +1,21 @@
 [workspace]
 resolver = "3"
-members = ["core", "server"]
+members = ["core", "server", "device"]
 
 [profile.release]
 lto = true
+
+# touch on wayland for the device app, until it is in a gpui release
+[patch.crates-io]
+gpui = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui-macros = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_derive_refineable = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_http_client = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_platform = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_platform_linux = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_refineable = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_renderer_wgpu = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_scheduler = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_shared_string = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_sum_tree = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }
+gpui_util = { git = "https://github.com/soerenmeier/gpui", branch = "feat/wayland-touch" }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Pfilomat</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" class="stage">
+
+	<!-- Connect: the setup code an admin made for this device in the webui -->
+	<section class="screen connect" data-screen="connect" hidden>
+		<header class="head">
+			<div>
+				<p class="eyebrow">Pfilomat</p>
+				<h1>Gerät verbinden</h1>
+			</div>
+		</header>
+		<p class="lead">Ein Admin erstellt auf der Webseite unter Admin → Geräte einen Code. Hier die 6 Ziffern eingeben:</p>
+		<form class="connect-form" id="connect-form">
+			<input class="field code" id="connect-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+			<p class="error" id="connect-error" hidden></p>
+			<button class="cta" type="submit">Verbinden</button>
+		</form>
+	</section>
+
+	<!-- Home: the full poster with the two games as circles (Figma) -->
+	<section class="screen home" data-screen="home">
+		<img class="poster" src="assets/poster.jpg" alt="">
+		<button class="circle" data-mode="501"><span class="circle-num">501</span><span class="circle-sub">S-IN D-OUT</span></button>
+		<button class="circle" data-mode="301"><span class="circle-num">301</span><span class="circle-sub">S-IN S-OUT</span></button>
+		<button class="resume" id="resume" hidden></button>
+		<div class="sync home-sync" data-sync></div>
+	</section>
+
+	<!-- Spieler: pick who plays -->
+	<section class="screen players" data-screen="players" hidden>
+		<header class="head">
+			<button class="back" data-go="home" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+			<div>
+				<p class="eyebrow" id="players-mode"></p>
+				<h1>Wer spielt?</h1>
+			</div>
+		</header>
+		<div class="grid" id="grid"></div>
+		<div class="foot">
+			<button class="cta" id="players-next" disabled></button>
+		</div>
+	</section>
+
+	<!-- Reihenfolge: move players up and down (Figma) -->
+	<section class="screen order" data-screen="order" hidden>
+		<header class="head">
+			<button class="back" data-go="players" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+			<div>
+				<p class="eyebrow">Wer wirft zuerst?</p>
+				<h1>Reihenfolge</h1>
+			</div>
+		</header>
+		<div class="order-list" id="order-list"></div>
+		<div class="foot">
+			<button class="cta" id="start"></button>
+		</div>
+	</section>
+
+	<!-- Game: the thrower, the next players beside, the Figma keypad -->
+	<section class="screen game" data-screen="game" hidden>
+		<header class="game-head">
+			<button class="back small" id="leave" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button>
+			<div class="game-title" id="game-title"></div>
+			<div class="sync" data-sync></div>
+			<div class="game-tag" id="game-tag"></div>
+		</header>
+		<div class="board" id="board"></div>
+		<div class="pad" id="pad"></div>
+		<div class="burst" id="burst" hidden></div>
+	</section>
+
+	<!-- Leg won -->
+	<section class="screen won" data-screen="won" hidden>
+		<div class="won-body" id="won"></div>
+	</section>
+
+	<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet"></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

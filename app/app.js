@@ -854,27 +854,29 @@ function renderGame() {
 
 // Figma keypad: 1-20 in four columns, side column undo / 0 / 25 / 50,
 // Double | Triple across the bottom, each half the width
-const PAD = { top: 706, line: 8, rows: [1, 1, 1, 1, 1, 1.08] };
+const PAD = { top: 706, line: 14, margin: 20, rows: [1, 1, 1, 1, 1, 1.08] };
 
 // key edges in whole device pixels: col/row are [start, end) in grid cells
 function padLayout() {
 	const f = (parseFloat($('#stage').style.zoom) || 1) * devicePixelRatio;
-	const W = Math.round(1280 * f);
+	const m = Math.round(PAD.margin * f);
 	const top = Math.round(PAD.top * f);
-	const H = Math.round(1868 * f) - top;
 	$('#pad').style.top = `${top / f}px`;
 	const line = Math.max(1, Math.round(PAD.line * f));
-	// five equal key columns, each followed by a line (the last one off screen)
-	const xs = [0, 1, 2, 3, 4, 5].map(i => Math.round(i * (W + line) / 5));
+	// the keys inside a margin, the last edge W is the right end of the keys
+	const W = Math.round(1280 * f) - m;
+	const H = Math.round(1868 * f) - top - 2 * m;
+	// five equal key columns, each followed by a gap (the last one outside)
+	const xs = [0, 1, 2, 3, 4, 5].map(i => m + Math.round(i * (W - m + line) / 5));
 	const units = PAD.rows.reduce((a, b) => a + b, 0);
 	let acc = 0;
-	const ys = [line];
+	const ys = [m];
 	for (const r of PAD.rows) {
 		acc += r;
-		ys.push(line + Math.round(acc * H / units));
+		ys.push(m + Math.round(acc * (H + line) / units));
 	}
-	const mid = Math.round((W + line) / 2);
-	return { f, xs, ys, line, mid, W };
+	const mid = m + Math.round((W - m + line) / 2);
+	return { f, xs, ys, line, mid, W, m };
 }
 
 function renderPad() {
@@ -912,7 +914,7 @@ function renderPad() {
 	};
 	const bottom = L.ys[6] - L.line;
 	const dbl = el('button', 'key mod double' + (mod === 'D' ? ' on' : ''), 'Double');
-	place(dbl, 0, L.mid - L.line, L.ys[5], bottom);
+	place(dbl, L.m, L.mid - L.line, L.ys[5], bottom);
 	dbl.addEventListener('click', toggle('D'));
 	const tpl = el('button', 'key mod triple' + (mod === 'T' ? ' on' : ''), 'Triple');
 	place(tpl, L.mid, L.W, L.ys[5], bottom);

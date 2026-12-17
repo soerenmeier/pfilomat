@@ -1,0 +1,11 @@
+# genco (gs3): what a release builds and keeps, see `genco docs`; data/
+# holds app.db with the users, devices and matches
+shared = ["data"]
+
+# like achtomat's, on a build runner in the build image; only the server is
+# built, the device app is a separate Iron OS package
+[[build]]
+on = "runner"
+image = "docker.io/soerenmeier/chuchi-build"
+run = "cd webui && npm ci && npm run build && cd .. && cargo build --release --locked -p pfilomat && cp target/release/pfilomat ."
+artifacts = ["pfilomat", "webui/dist", "app"]

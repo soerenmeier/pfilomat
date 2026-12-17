@@ -134,7 +134,7 @@ impl Device {
 		// the column of the winner: the whole width upright, turned the
 		// left part
 		let main_w = if turned { 760. } else { dw - 168. };
-		let bg = self.dots_area(dw, dh, GREEN, 0.31, window);
+		let bg = self.dots_area(dw, dh, GREEN, DOTS, window);
 		let (bw, bh) = if many && !turned {
 			(700., 530.)
 		} else {

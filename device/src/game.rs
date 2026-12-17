@@ -22,9 +22,7 @@ const PAD_MARGIN: f32 = 20.;
 const PAD_ROWS: [f32; 6] = [1., 1., 1., 1., 1., 1.08];
 /// where the keypad starts: upright below the board, turned right of it
 const PAD_PORTRAIT: (f32, f32) = (0., 706.);
-const PAD_LANDSCAPE: (f32, f32) = (880., 0.);
-/// the dots on green
-const DOTS: f32 = 0.31;
+pub const PAD_LANDSCAPE: (f32, f32) = (880., 0.);
 /// the dots on a yellow or orange key
 const KEY_DOTS: f32 = 0.1;
 
@@ -122,42 +120,39 @@ impl Device {
 	}
 
 	fn card(&self, n: usize) -> Card {
-		if land() {
-			return Card {
-				w: 800.,
-				h: 540.,
-				left: 270.,
-				right: 0.,
-				top: 6.,
-				burst_h: 350.,
-				rest: 240.,
-			};
-		}
-		let w = match n {
-			1 => 1192.,
-			2 => 1192. - 330. - 24.,
-			_ => 1192. - 420. - 24.,
+		// turned, and upright for one or two players
+		let card = Card {
+			w: 800.,
+			h: 540.,
+			left: 270.,
+			right: 0.,
+			top: 6.,
+			burst_h: 350.,
+			rest: 240.,
 		};
-		if n > 2 {
-			Card {
-				w,
+		if land() {
+			return card;
+		}
+		match n {
+			1 => Card {
+				w: 1192.,
+				h: 530.,
+				..card
+			},
+			2 => Card {
+				w: 1192. - 330. - 24.,
+				h: 530.,
+				..card
+			},
+			_ => Card {
+				w: 1192. - 420. - 24.,
 				h: 530.,
 				left: 230.,
 				right: -10.,
 				top: 0.,
 				burst_h: 380.,
 				rest: 210.,
-			}
-		} else {
-			Card {
-				w,
-				h: 530.,
-				left: 270.,
-				right: 0.,
-				top: 6.,
-				burst_h: 350.,
-				rest: 240.,
-			}
+			},
 		}
 	}
 
@@ -613,21 +608,10 @@ impl Device {
 
 		let dim: Hsla = rgba_hsla(0x16161640);
 		let key = |id: SharedString, bg: u32| {
-			div()
-				.id(id)
-				.flex()
+			pad_key(id, bg, locked)
 				.flex_col()
-				.items_center()
-				.justify_center()
 				.overflow_hidden()
-				.bg(rgb(bg))
 				.text_color(rgb(INK))
-				.border(u(4.))
-				.border_color(rgb(INK))
-				.rounded(u(18.))
-				.shadow(vec![lift(6.)])
-				.when(locked, |d| d.opacity(0.6))
-				.active(|s| s.shadow(vec![lift(1.)]))
 		};
 		let small = |s: String| caps(&s, 27., 900., 0.08).opacity(0.55);
 		let mut pad = div()
@@ -637,16 +621,7 @@ impl Device {
 			.w(dev(pad_w))
 			.h(dev(pad_h))
 			.child(pad_dots)
-			.child(
-				// the ink edge towards the board
-				div()
-					.absolute()
-					.top_0()
-					.left_0()
-					.when(land(), |d| d.h_full().w(u(6.)))
-					.when(!land(), |d| d.w_full().h(u(6.)))
-					.bg(rgb(INK)),
-			);
+			.child(pad_edge(land()));
 
 		let num_bg = match modifier {
 			Some(2) => YELLOW_2,

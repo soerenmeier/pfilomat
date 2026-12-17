@@ -103,7 +103,9 @@ fn hex(c: u32) -> String {
 }
 
 fn escape(s: &str) -> String {
-	s.replace('&', "&amp;")
+	// control characters are invalid in XML and would fail the whole svg
+	s.replace(|c: char| c.is_control(), "")
+		.replace('&', "&amp;")
 		.replace('<', "&lt;")
 		.replace('>', "&gt;")
 }
@@ -327,8 +329,11 @@ impl Device {
 				s.pad_y.to_bits()
 			))
 		);
-		let text_w = Self::text_width(text, l.font, l.size, window);
-		self.art(key, window, |px| lettered(text, text_w, l, px))
+		// shaping only on a miss: this runs for every lettering each frame
+		self.art(key, window, |px| {
+			let text_w = Self::text_width(text, l.font, l.size, window);
+			lettered(text, text_w, l, px)
+		})
 	}
 
 	/// A comic burst in a `w` x `h` box, turned by `angle`. Lettering
@@ -507,6 +512,11 @@ mod tests {
 		assert_eq!((w, h), (70., 120.));
 		assert!(s.contains("A&lt;B"));
 		assert!(s.contains(r#"width="140""#));
+	}
+
+	#[test]
+	fn escapes_names() {
+		assert_eq!(escape("A&B\u{1}<C>"), "A&amp;B&lt;C&gt;");
 	}
 
 	#[test]

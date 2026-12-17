@@ -10,8 +10,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use gpui::{
-	BoxShadow, Div, FontWeight, Hsla, Image, ObjectFit, Pixels, SharedString,
-	StyledImage, div, img, point, prelude::*, px, rgb, rgba,
+	BoxShadow, Div, ElementId, FontWeight, Hsla, Image, ObjectFit, Pixels,
+	SharedString, Stateful, StyledImage, div, img, point, prelude::*, px, rgb,
+	rgba,
 };
 
 pub const PAPER: u32 = 0xfbf1d6;
@@ -92,6 +93,42 @@ pub fn lift(y: f32) -> BoxShadow {
 		spread_radius: px(0.),
 		inset: false,
 	}
+}
+
+/// The alpha of the halftone dots on green.
+pub const DOTS: f32 = 0.31;
+
+/// A key of a keypad: a card with an ink border and a lift that goes down
+/// when pressed, dimmed while the pad waits.
+pub fn pad_key(
+	id: impl Into<ElementId>,
+	bg: u32,
+	dimmed: bool,
+) -> Stateful<Div> {
+	div()
+		.id(id)
+		.flex()
+		.items_center()
+		.justify_center()
+		.bg(rgb(bg))
+		.border(u(4.))
+		.border_color(rgb(INK))
+		.rounded(u(18.))
+		.shadow(vec![lift(6.)])
+		.when(dimmed, |d| d.opacity(0.6))
+		.active(|s| s.shadow(vec![lift(1.)]))
+}
+
+/// The 6 px ink edge of a keypad towards the rest: left turned, on top
+/// upright.
+pub fn pad_edge(turned: bool) -> Div {
+	div()
+		.absolute()
+		.top_0()
+		.left_0()
+		.when(turned, |d| d.h_full().w(u(6.)))
+		.when(!turned, |d| d.w_full().h(u(6.)))
+		.bg(rgb(INK))
 }
 
 /// A ring around an element (a box shadow without blur), inside or out.

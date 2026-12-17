@@ -40,8 +40,8 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   `device/` the native gpui 0.3 app (the operator's fork with Wayland
   touch, patched in the workspace `Cargo.toml`). Both have two designs,
   upright 1280 x 1868 and turned 1920 x 1228 (the Surface below gliss'
-  bar), picked by the shape of the window; the keypad layout is the operator's and stays as it is
-  (Double or Triple first, then the number). The native app keeps unsent
+  bar), picked by the shape of the window; the keypad layout is the
+  operator's and stays as it is (Double or Triple first, then the number). The native app keeps unsent
   inputs in memory only and resumes the open match from the server (the
   office has wifi, operator's decision).
 - Look (board app): pop art of the Pfilomat can, cream paper, black

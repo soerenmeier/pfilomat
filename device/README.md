@@ -43,7 +43,7 @@ PFILOMAT_DEVICE_KEY=... cargo run -p pfilomat-device
 
 needs a Wayland compositor; a debug build opens a 1280 x 1868 window, the
 design is fitted into whatever size it gets. `cargo test -p pfilomat-device`
-tests the match logic and the stamps.
+tests the match logic and the comic lettering.
 
 ## Package
 

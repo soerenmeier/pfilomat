@@ -11,6 +11,7 @@ use gpui::{
 
 use crate::app::{CODE_LEN, Device, Sheet};
 use crate::comic::{Letters, Sticker};
+use crate::game::PAD_LANDSCAPE;
 use crate::model;
 use crate::theme::*;
 use crate::ui::{Btn, btn, cta};
@@ -90,24 +91,18 @@ impl Device {
 
 		// the pad: upright at the bottom, turned on the right like the
 		// game's keypad
-		let (pad_x, pad_y) = if turned { (880., 0.) } else { (0., dh - 720.) };
+		let (pad_x, pad_y) = if turned {
+			PAD_LANDSCAPE
+		} else {
+			(0., dh - 720.)
+		};
 		let pad_dots =
-			self.dots_area(dw - pad_x, dh - pad_y, GREEN, 0.31, window);
+			self.dots_area(dw - pad_x, dh - pad_y, GREEN, DOTS, window);
 		let key = |id: &'static str, label: Option<char>| {
-			div()
-				.id(id)
+			let bg = if label.is_some() { CARD } else { PAPER_2 };
+			pad_key(id, bg, self.connecting)
 				.flex_1()
 				.h_full()
-				.flex()
-				.items_center()
-				.justify_center()
-				.bg(rgb(if label.is_some() { CARD } else { PAPER_2 }))
-				.border(u(4.))
-				.border_color(rgb(INK))
-				.rounded(u(18.))
-				.shadow(vec![lift(6.)])
-				.active(|s| s.shadow(vec![lift(1.)]))
-				.when(self.connecting, |d| d.opacity(0.6))
 				.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
 					this.code_key(label, cx)
 				}))
@@ -131,15 +126,7 @@ impl Device {
 			.w(u(dw - pad_x))
 			.h(u(dh - pad_y))
 			.child(pad_dots)
-			.child(
-				div()
-					.absolute()
-					.top_0()
-					.left_0()
-					.when(turned, |d| d.h_full().w(u(6.)))
-					.when(!turned, |d| d.w_full().h(u(6.)))
-					.bg(rgb(INK)),
-			)
+			.child(pad_edge(turned))
 			.child(
 				div()
 					.absolute()

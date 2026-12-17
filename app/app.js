@@ -289,14 +289,14 @@ $('#connect-form').addEventListener('submit', async e => {
 
 // ---------- stage ----------
 
-// zoom instead of a transform: the layout then snaps to whole pixels,
-// so the keypad lines stay the same width everywhere
 // The Surface below gliss' bar, upright or turned: the layout follows
 // the shape of the window
 const PORTRAIT = { w: 1280, h: 1868 };
 const LANDSCAPE = { w: 1920, h: 1228 };
 let screenSize = PORTRAIT;
 
+// zoom instead of a transform: the layout then snaps to whole pixels,
+// so the keypad lines stay the same width everywhere
 function fit() {
 	const size = (screenSize = innerWidth > innerHeight ? LANDSCAPE : PORTRAIT);
 	const s = Math.min(innerWidth / size.w, innerHeight / size.h);
@@ -311,6 +311,8 @@ function fit() {
 addEventListener('resize', () => {
 	fit();
 	if (match && !$('[data-screen="game"]').hidden) renderPad();
+	// the title's size depends on the shape
+	if (match?.won && !$('[data-screen="won"]').hidden) showWon();
 });
 fit();
 
@@ -393,7 +395,7 @@ document.querySelectorAll('.circle').forEach(t => t.addEventListener('click', ()
 	show('players');
 }));
 
-// ---------- Spieler ----------
+// ---------- players ----------
 
 const setup = { mode: 501, order: [] };
 const ARROW_UP = '<svg viewBox="0 0 24 24"><path d="M11 20V7.8l-5.6 5.6L4 12l8-8 8 8-1.4 1.4L13 7.8V20z"/></svg>';
@@ -530,7 +532,7 @@ let mod = null; // 'D' | 'T' | null, set before the number (Figma)
 let locked = false;
 
 // Only the log is kept: the state and undo come back from it, after
-// "Später weiterspielen" or a reload too
+// "Continue later" or a reload too
 function save() { saveJson(CURRENT, { rec }); }
 function load() {
 	const r = loadJson(CURRENT, null)?.rec;
@@ -715,8 +717,8 @@ function winLeg() {
 
 function showWon() {
 	const { id, finish, darts } = match.won;
-	renderWon(id, finish, darts);
 	show('won');
+	renderWon(id, finish, darts);
 }
 
 function nextLeg() {
@@ -997,6 +999,14 @@ function renderWon(id, finish, darts) {
 				<button class="btn" id="won-quit">End game</button>
 			</div>
 		</div></div>`;
+	// a long name turned: smaller, it stays on one line (like the native
+	// app); upright it wraps
+	const title = $('#won .won-title');
+	const room = title.parentElement.clientWidth;
+	if (screenSize === LANDSCAPE && title.scrollWidth > room) {
+		const size = parseFloat(getComputedStyle(title).fontSize);
+		title.style.fontSize = `${size * room / title.scrollWidth}px`;
+	}
 	$('#next-leg').addEventListener('click', nextLeg);
 	$('#won-undo').addEventListener('click', undo);
 	$('#won-quit').addEventListener('click', endMatch);

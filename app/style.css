@@ -578,7 +578,8 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	top: 706px;
 	background: var(--green) var(--dots);
 	background-size: 28px 28px;
-	border-top: 6px solid var(--ink);
+	/* a shadow, not a border: the keys are placed from the pad's outer edge */
+	box-shadow: inset 0 6px 0 var(--ink);
 }
 
 .key {
@@ -1014,7 +1015,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .land .board.many .thrower-rest { left: 270px; right: 0; top: 6px; height: 350px; font-size: 240px; padding-top: 34px; }
-.land .pad { border-top: 0; border-left: 6px solid var(--ink); }
+.land .pad { box-shadow: inset 6px 0 0 var(--ink); }
 
 /* the next players as rows below the thrower */
 .land .next.solo { flex-direction: row; align-items: center; gap: 30px; padding: 50px 36px 20px; text-align: left; }

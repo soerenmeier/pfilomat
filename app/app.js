@@ -398,7 +398,9 @@ function renderPlayers() {
 	for (const p of people) {
 		const on = setup.order.includes(p.id);
 		const b = el('button', 'pick' + (on ? ' on' : ''));
-		b.innerHTML = `<div class="pick-face">${face(p.id)}</div><span class="pick-name">${esc(p.name)}</span>`;
+		// picked: the place in the order as a sticker
+		const no = on ? `<span class="pick-no">${setup.order.indexOf(p.id) + 1}</span>` : '';
+		b.innerHTML = `${no}<div class="pick-face">${face(p.id)}</div><span class="pick-name">${esc(p.name)}</span>`;
 		b.addEventListener('click', () => {
 			if (on) setup.order.splice(setup.order.indexOf(p.id), 1);
 			else if (setup.order.length < MAX) setup.order.push(p.id);

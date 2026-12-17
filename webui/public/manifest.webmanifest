@@ -1,12 +1,12 @@
 {
 	"name": "Pfilomat",
 	"short_name": "Pfilomat",
-	"lang": "de",
+	"lang": "en",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
-	"background_color": "#f4ecd6",
-	"theme_color": "#f4ecd6",
+	"background_color": "#fbf1d6",
+	"theme_color": "#fbf1d6",
 	"icons": [
 		{
 			"src": "/icon-192.png",

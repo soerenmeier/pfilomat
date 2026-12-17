@@ -234,11 +234,13 @@
 		margin-bottom: 1rem;
 		padding: 1.4rem 1.3rem;
 		border-radius: var(--radius);
-		background-color: var(--ink);
-		color: var(--on-ink);
+		border: var(--outline);
+		box-shadow: var(--shadow);
+		background: var(--dots), var(--green);
+		color: var(--on-green);
 
 		.eyebrow {
-			color: var(--on-ink-soft);
+			color: var(--on-green-soft);
 		}
 	}
 
@@ -246,7 +248,7 @@
 		display: block;
 		padding: 0.8rem 1rem;
 		border-radius: var(--radius-small);
-		background-color: var(--ink-2);
+		background-color: var(--ink);
 		color: var(--yellow);
 		font-size: 3.4rem;
 		font-weight: 800;
@@ -264,7 +266,8 @@
 	.close {
 		padding: 0.6rem 1.2rem;
 		border-radius: 999px;
-		box-shadow: inset 0 0 0 2px rgba(244, 236, 214, 0.35);
+		box-shadow: inset 0 0 0 2px var(--on-green-soft);
+		color: inherit;
 		font-weight: 800;
 	}
 

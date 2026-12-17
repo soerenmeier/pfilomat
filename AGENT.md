@@ -38,14 +38,20 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   their area. Every view state that matters has a url.
 - The device apps: `app/` is plain HTML, CSS and JS served under `/app/`,
   `device/` the native gpui 0.3 app (the operator's fork with Wayland
-  touch, patched in the workspace `Cargo.toml`). Both use a 1280 x 1868
-  portrait design; the keypad layout is the operator's and stays as it is
-  (Double or Triple first, then the number). The native app keeps unsent
+  touch, patched in the workspace `Cargo.toml`). Both have two designs,
+  upright 1280 x 1868 and turned 1920 x 1228 (the Surface below gliss'
+  bar), picked by the shape of the window; the keypad layout is the
+  operator's and stays as it is (Double or Triple first, then the number). The native app keeps unsent
   inputs in memory only and resumes the open match from the server (the
   office has wifi, operator's decision).
-- Look: poster paper, ink green, can yellow; red only for errors, busts
-  and deleting. Font Archivo, big numbers in Archivo Condensed. German
-  texts in the UI.
+- Look (board app): pop art of the Pfilomat can, cream paper, black
+  outlines with hard shadows, halftone green, can yellow and orange. Red
+  for errors, busts and deleting, and as the accent of small caps labels
+  (eyebrows, "starts", "Next up", fact and table headers) and the place
+  sticker; never for keys, buttons or states (Double and Triple stay
+  yellow and orange). Numbers in Luckiest Guy, shouting words (headlines,
+  bursts) in Bangers, text in Archivo. English texts in the board app;
+  the webui is still German.
 - Rust is formatted with `cargo fmt` (hard tabs, max width 80) and has to
   pass `cargo clippy --all-targets` without warnings and `cargo test`.
   Svelte and TypeScript use prettier (`npm run format`, tabs, single

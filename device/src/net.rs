@@ -388,14 +388,14 @@ impl Net {
 			.agent
 			.post(&url)
 			.send_json(serde_json::json!({ "code": code }))
-			.map_err(|e| format!("Keine Verbindung: {e}"))?;
+			.map_err(|e| format!("No connection: {e}"))?;
 		let status = resp.status().as_u16();
 		let body: Value = resp.body_mut().read_json().unwrap_or_default();
 		match (status, body["key"].as_str(), body["message"].as_str()) {
 			(200..=299, Some(key), _) => Ok(key.to_string()),
 			// wrong or old code, too many tries: the server says it
 			(400..=499, _, Some(msg)) => Err(msg.to_string()),
-			_ => Err(format!("Keine Verbindung: Fehler {status}")),
+			_ => Err(format!("No connection: error {status}")),
 		}
 	}
 

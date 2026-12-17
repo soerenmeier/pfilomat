@@ -246,10 +246,10 @@ function renderSync() {
 		: syncState === 'offline' ? 'offline'
 			: open ? 'pending' : 'ok';
 	const text = {
-		refused: 'Nicht gespeichert',
+		refused: 'Not saved',
 		offline: 'Offline',
-		pending: 'Speichert…',
-		ok: 'Gespeichert',
+		pending: 'Saving…',
+		ok: 'Saved',
 	}[state];
 	document.querySelectorAll('[data-sync]').forEach(s => {
 		s.className = s.className.replace(/ ?(pending|offline|refused)/g, '')
@@ -282,27 +282,37 @@ $('#connect-form').addEventListener('submit', async e => {
 		sync();
 		if (!load()) resumeFromServer().catch(() => {});
 	} catch (e2) {
-		err.textContent = e2.status ? e2.message : `Keine Verbindung: ${e2.message}`;
+		err.textContent = e2.status ? e2.message : `No connection: ${e2.message}`;
 		err.hidden = false;
 	}
 });
 
 // ---------- stage ----------
 
+// The Surface below gliss' bar, upright or turned: the layout follows
+// the shape of the window
+const PORTRAIT = { w: 1280, h: 1868 };
+const LANDSCAPE = { w: 1920, h: 1228 };
+let screenSize = PORTRAIT;
+
 // zoom instead of a transform: the layout then snaps to whole pixels,
 // so the keypad lines stay the same width everywhere
 function fit() {
-	const s = Math.min(innerWidth / 1280, innerHeight / 1868);
+	const size = (screenSize = innerWidth > innerHeight ? LANDSCAPE : PORTRAIT);
+	const s = Math.min(innerWidth / size.w, innerHeight / size.h);
 	const stage = $('#stage');
+	stage.classList.toggle('land', size === LANDSCAPE);
 	const f = s * devicePixelRatio;
 	stage.style.zoom = s;
 	// start the stage on a whole device pixel too
-	stage.style.marginLeft = `${Math.round((innerWidth / s - 1280) / 2 * f) / f}px`;
-	stage.style.marginTop = `${Math.round((innerHeight / s - 1868) / 2 * f) / f}px`;
+	stage.style.marginLeft = `${Math.round((innerWidth / s - size.w) / 2 * f) / f}px`;
+	stage.style.marginTop = `${Math.round((innerHeight / s - size.h) / 2 * f) / f}px`;
 }
 addEventListener('resize', () => {
 	fit();
 	if (match && !$('[data-screen="game"]').hidden) renderPad();
+	// the title's size depends on the shape
+	if (match?.won && !$('[data-screen="won"]').hidden) showWon();
 });
 fit();
 
@@ -331,10 +341,10 @@ function renderHome() {
 		+ (n > 4 ? `<span class="face more">+${n - 4}</span>` : '');
 	const sub = n <= 3
 		? m.order.map(id => `${esc(person(id).name)} ${m.scores[id]}`).join(' · ')
-		: `${n} Spieler · ${esc(person(m.order[m.cur]).name)} ist dran`;
+		: `${n} players · ${esc(person(m.order[m.cur]).name)} to throw`;
 	r.innerHTML = `<span class="faces">${faces}</span>
-		<span class="resume-text">Leg ${m.leg} läuft<small>${sub}</small></span>
-		<span class="go">Weiter</span>`;
+		<span class="resume-text">Leg ${m.leg} running<small>${sub}</small></span>
+		<span class="go">Continue</span>`;
 }
 
 $('#resume').addEventListener('click', () => {
@@ -385,7 +395,7 @@ document.querySelectorAll('.circle').forEach(t => t.addEventListener('click', ()
 	show('players');
 }));
 
-// ---------- Spieler ----------
+// ---------- players ----------
 
 const setup = { mode: 501, order: [] };
 const ARROW_UP = '<svg viewBox="0 0 24 24"><path d="M11 20V7.8l-5.6 5.6L4 12l8-8 8 8-1.4 1.4L13 7.8V20z"/></svg>';
@@ -398,7 +408,9 @@ function renderPlayers() {
 	for (const p of people) {
 		const on = setup.order.includes(p.id);
 		const b = el('button', 'pick' + (on ? ' on' : ''));
-		b.innerHTML = `<div class="pick-face">${face(p.id)}</div><span class="pick-name">${esc(p.name)}</span>`;
+		// picked: the place in the order as a sticker
+		const no = on ? `<span class="pick-no">${setup.order.indexOf(p.id) + 1}</span>` : '';
+		b.innerHTML = `${no}<div class="pick-face">${face(p.id)}</div><span class="pick-name">${esc(p.name)}</span>`;
 		b.addEventListener('click', () => {
 			if (on) setup.order.splice(setup.order.indexOf(p.id), 1);
 			else if (setup.order.length < MAX) setup.order.push(p.id);
@@ -407,24 +419,24 @@ function renderPlayers() {
 		grid.appendChild(b);
 	}
 	const g = el('button', 'pick add', '<div class="pick-face"><span class="gface">+</span></div>'
-		+ '<span class="pick-name">Gast</span>');
+		+ '<span class="pick-name">Guest</span>');
 	g.addEventListener('click', askGuest);
 	grid.appendChild(g);
 	const n = setup.order.length;
 	const next = $('#players-next');
 	next.disabled = n === 0;
-	next.textContent = n === 0 ? 'Spieler antippen' : n === 1 ? 'Anwerfen' : `Weiter · ${n} Spieler`;
+	next.textContent = n === 0 ? 'Tap the players' : n === 1 ? 'Game on' : `Next · ${n} players`;
 }
 
 // a guest has no login, only a name; the server learns it with the sync
 function askGuest() {
 	$('#sheet').innerHTML = `
-		<h2>Neuer Gast</h2>
+		<h2>New guest</h2>
 		<form id="guest-form" class="connect-form" style="padding: 0">
 			<input class="field" id="guest-name" maxlength="40" autocomplete="off" placeholder="Name">
 			<div class="btn-row">
-				<button class="btn" type="button" id="guest-cancel">Abbrechen</button>
-				<button class="btn primary" type="submit" style="height: 120px">Hinzufügen</button>
+				<button class="btn" type="button" id="guest-cancel">Cancel</button>
+				<button class="btn primary" type="submit" style="height: 120px">Add</button>
 			</div>
 		</form>`;
 	$('#overlay').classList.add('top');
@@ -466,17 +478,17 @@ function renderOrder() {
 		row.innerHTML = `
 			<span class="row-no">${i + 1}</span>
 			<div class="row-face">${face(id)}</div>
-			<div class="row-name">${esc(person(id).name)}${i === 0 ? '<small>beginnt</small>' : ''}</div>
+			<div class="row-name">${esc(person(id).name)}${i === 0 ? '<small>starts</small>' : ''}</div>
 			<div class="row-arrows">
-				<button class="arrow" aria-label="Nach oben" ${i === 0 ? 'disabled' : ''}>${ARROW_UP}</button>
-				<button class="arrow" aria-label="Nach unten" ${i === n - 1 ? 'disabled' : ''}>${ARROW_DOWN}</button>
+				<button class="arrow" aria-label="Up" ${i === 0 ? 'disabled' : ''}>${ARROW_UP}</button>
+				<button class="arrow" aria-label="Down" ${i === n - 1 ? 'disabled' : ''}>${ARROW_DOWN}</button>
 			</div>`;
 		const [up, down] = row.querySelectorAll('.arrow');
 		up.addEventListener('click', () => move(i, -1));
 		down.addEventListener('click', () => move(i, 1));
 		list.appendChild(row);
 	});
-	$('#start').innerHTML = `Anwerfen<small>${esc(person(setup.order[0]).name)} beginnt</small>`;
+	$('#start').innerHTML = `Game on<small>${esc(person(setup.order[0]).name)} starts</small>`;
 }
 
 function move(i, d) {
@@ -520,7 +532,7 @@ let mod = null; // 'D' | 'T' | null, set before the number (Figma)
 let locked = false;
 
 // Only the log is kept: the state and undo come back from it, after
-// "Später weiterspielen" or a reload too
+// "Continue later" or a reload too
 function save() { saveJson(CURRENT, { rec }); }
 function load() {
 	const r = loadJson(CURRENT, null)?.rec;
@@ -705,8 +717,8 @@ function winLeg() {
 
 function showWon() {
 	const { id, finish, darts } = match.won;
-	renderWon(id, finish, darts);
 	show('won');
+	renderWon(id, finish, darts);
 }
 
 function nextLeg() {
@@ -787,7 +799,7 @@ function checkout(rest, left, doubleOut) {
 
 function renderGame() {
 	const m = match;
-	$('#game-title').innerHTML = `Leg ${m.leg} <span>· Runde ${m.round}</span>`;
+	$('#game-title').innerHTML = `Leg ${m.leg} <span>· Round ${m.round}</span>`;
 	$('#game-tag').textContent = m.doubleOut ? '501 Double-Out' : '301 Single-Out';
 
 	const n = m.order.length;
@@ -812,10 +824,10 @@ function renderGame() {
 	let html = `<div class="thrower">
 		<div class="thrower-head"><div class="face">${face(id)}</div><div>
 			<div class="thrower-name">${esc(person(id).name)}</div>
-			<div class="thrower-meta">Ø ${avg(st.legPoints, st.legDarts)} · ${st.legDarts} Darts ${legs(id)}</div>
+			<div class="thrower-meta">Ø ${avg(st.legPoints, st.legDarts)} · ${st.legDarts} darts ${legs(id)}</div>
 		</div></div>
 		<div class="thrower-rest n${bust ? ' bust' : ''}">${rest}</div>
-		<div class="throws">${throws}<div class="throw-sum"><b>${visitSum()}</b><small>Aufnahme</small></div></div>
+		<div class="throws">${throws}<div class="throw-sum"><b>${visitSum()}</b><small>Visit</small></div></div>
 	</div>`;
 
 	// the others on the right, in throwing order
@@ -825,7 +837,7 @@ function renderGame() {
 		const rows = n - 1 > 4 ? 3 : n - 1;
 		for (let k = 1; k <= rows; k++) {
 			const oid = m.order[(m.cur + k) % n];
-			const label = k === 1 ? '<div class="next-label">Als Nächstes</div>' : '';
+			const label = k === 1 ? '<div class="next-label">Next up</div>' : '';
 			html += n === 2
 				? `<div class="next solo">${label}<div class="face">${face(oid)}</div>
 					<div class="next-name">${esc(person(oid).name)}</div>
@@ -847,34 +859,47 @@ function renderGame() {
 	const board = $('#board');
 	board.classList.toggle('many', n > 2);
 	board.classList.toggle('switching', locked);
-	board.style.gridTemplateColumns = n === 1 ? '1fr' : n === 2 ? '1fr 330px' : '1fr 420px';
+	board.classList.toggle('solo', n === 1);
 	board.innerHTML = html;
 	renderPad();
 }
 
 // Figma keypad: 1-20 in four columns, side column undo / 0 / 25 / 50,
 // Double | Triple across the bottom, each half the width
-const PAD = { top: 706, line: 8, rows: [1, 1, 1, 1, 1, 1.08] };
+// Upright it takes the lower part of the screen, turned the right part
+const PAD = {
+	line: 14,
+	margin: 20,
+	rows: [1, 1, 1, 1, 1, 1.08],
+	portrait: { x: 0, y: 706 },
+	landscape: { x: 880, y: 0 },
+};
 
 // key edges in whole device pixels: col/row are [start, end) in grid cells
 function padLayout() {
 	const f = (parseFloat($('#stage').style.zoom) || 1) * devicePixelRatio;
-	const W = Math.round(1280 * f);
-	const top = Math.round(PAD.top * f);
-	const H = Math.round(1868 * f) - top;
+	const m = Math.round(PAD.margin * f);
+	const size = screenSize;
+	const at = size === LANDSCAPE ? PAD.landscape : PAD.portrait;
+	const left = Math.round(at.x * f);
+	const top = Math.round(at.y * f);
+	$('#pad').style.left = `${left / f}px`;
 	$('#pad').style.top = `${top / f}px`;
 	const line = Math.max(1, Math.round(PAD.line * f));
-	// five equal key columns, each followed by a line (the last one off screen)
-	const xs = [0, 1, 2, 3, 4, 5].map(i => Math.round(i * (W + line) / 5));
+	// the keys inside a margin, the last edge W is the right end of the keys
+	const W = Math.round(size.w * f) - left - m;
+	const H = Math.round(size.h * f) - top - 2 * m;
+	// five equal key columns, each followed by a gap (the last one outside)
+	const xs = [0, 1, 2, 3, 4, 5].map(i => m + Math.round(i * (W - m + line) / 5));
 	const units = PAD.rows.reduce((a, b) => a + b, 0);
 	let acc = 0;
-	const ys = [line];
+	const ys = [m];
 	for (const r of PAD.rows) {
 		acc += r;
-		ys.push(line + Math.round(acc * H / units));
+		ys.push(m + Math.round(acc * (H + line) / units));
 	}
-	const mid = Math.round((W + line) / 2);
-	return { f, xs, ys, line, mid, W };
+	const mid = m + Math.round((W - m + line) / 2);
+	return { f, xs, ys, line, mid, W, m };
 }
 
 function renderPad() {
@@ -901,7 +926,7 @@ function renderPad() {
 		const c = (v - 1) % 4;
 		key('num', mod ? `${v}<small>${mod}${v}</small>` : v, () => throwDart(v), c, c, r, r);
 	}
-	key('side undo', `${UNDO}<small>RÜCKGÄNGIG</small>`, undo, 4, 4, 0, 1).disabled = !history.length;
+	key('side undo', `${UNDO}<small>UNDO</small>`, undo, 4, 4, 0, 1).disabled = !history.length;
 	key('side', '0', () => throwDart(0), 4, 4, 2, 2);
 	key('side', mod === 'D' ? '25<small>= BULL</small>' : '25', () => throwDart(25), 4, 4, 3, 3).disabled = mod === 'T';
 	key('side', '50', () => throwDart(50), 4, 4, 4, 4).disabled = mod === 'T';
@@ -912,7 +937,7 @@ function renderPad() {
 	};
 	const bottom = L.ys[6] - L.line;
 	const dbl = el('button', 'key mod double' + (mod === 'D' ? ' on' : ''), 'Double');
-	place(dbl, 0, L.mid - L.line, L.ys[5], bottom);
+	place(dbl, L.m, L.mid - L.line, L.ys[5], bottom);
 	dbl.addEventListener('click', toggle('D'));
 	const tpl = el('button', 'key mod triple' + (mod === 'T' ? ' on' : ''), 'Triple');
 	place(tpl, L.mid, L.W, L.ys[5], bottom);
@@ -945,8 +970,8 @@ function table() {
 			<td>${avg(st.points, st.darts)}</td><td>${st.high}</td>
 			<td>${st.tons}</td></tr>`;
 	}).join('');
-	return `<table class="table"><tr><th>Spieler</th><th>Legs</th>
-		<th>Ø Spiel</th><th>Höchste</th><th>100+</th></tr>${rows}</table>`;
+	return `<table class="table"><tr><th>Player</th><th>Legs</th>
+		<th>Ø Game</th><th>Best</th><th>100+</th></tr>${rows}</table>`;
 }
 
 function renderWon(id, finish, darts) {
@@ -954,24 +979,34 @@ function renderWon(id, finish, darts) {
 	const next = esc(person(match.order[(match.starter + 1) % match.order.length]).name);
 	// five and more players: smaller, so the table fits
 	$('#won').classList.toggle('many', match.order.length > 4);
-	$('#won').innerHTML = `
+	// two groups: one below the other upright, side by side turned
+	$('#won').innerHTML = `<div class="won-main">
 		<div class="won-face">${face(id)}</div>
 		<div class="won-stamp">Leg ${match.leg}!</div>
-		<div class="won-title">${esc(person(id).name)} checkt ${finish}</div>
-		<div class="won-sub">mit ${darts.join(' · ')}</div>
+		<div class="won-title">${esc(person(id).name)} checks out ${finish}</div>
+		<div class="won-sub">with ${darts.join(' · ')}</div>
+		</div><div class="won-side">
 		<div class="facts">
 			<div class="fact"><b>${st.legDarts}</b><small>Darts</small></div>
-			<div class="fact"><b>${avg(st.legPoints, st.legDarts)}</b><small>Ø im Leg</small></div>
-			<div class="fact"><b>${st.legHigh}</b><small>Höchste</small></div>
+			<div class="fact"><b>${avg(st.legPoints, st.legDarts)}</b><small>Ø Leg</small></div>
+			<div class="fact"><b>${st.legHigh}</b><small>Best visit</small></div>
 		</div>
 		${match.order.length > 1 ? table() : ''}
 		<div class="won-actions">
-			<button class="btn primary" id="next-leg">Nächstes Leg · ${next} beginnt</button>
+			<button class="btn primary" id="next-leg">Next leg · ${next} starts</button>
 			<div class="btn-row">
-				<button class="btn" id="won-undo">Rückgängig</button>
-				<button class="btn" id="won-quit">Spiel beenden</button>
+				<button class="btn" id="won-undo">Undo</button>
+				<button class="btn" id="won-quit">End game</button>
 			</div>
-		</div>`;
+		</div></div>`;
+	// a long name turned: smaller, it stays on one line (like the native
+	// app); upright it wraps
+	const title = $('#won .won-title');
+	const room = title.parentElement.clientWidth;
+	if (screenSize === LANDSCAPE && title.scrollWidth > room) {
+		const size = parseFloat(getComputedStyle(title).fontSize);
+		title.style.fontSize = `${size * room / title.scrollWidth}px`;
+	}
 	$('#next-leg').addEventListener('click', nextLeg);
 	$('#won-undo').addEventListener('click', undo);
 	$('#won-quit').addEventListener('click', endMatch);
@@ -1002,15 +1037,19 @@ const deletable = () => !match.order.some(id => match.legs[id] > 0);
 
 $('#leave').addEventListener('click', () => {
 	$('#sheet').innerHTML = `
-		<h2>Spiel verlassen?</h2>
-		<p class="sub">Leg ${match.leg} · Runde ${match.round}</p>
-		${table()}
-		<button class="btn primary" id="stay">Weiterspielen</button>
-		<div class="btn-row">
-			<button class="btn" id="later">Später weiterspielen</button>
-			<button class="btn" id="end">Beenden und speichern</button>
+		<h2>Leave the game?</h2>
+		<div class="sheet-main">
+			<p class="sub">Leg ${match.leg} · Round ${match.round}</p>
+			${table()}
 		</div>
-		${deletable() ? '<button class="btn end" id="delete">Spiel löschen</button>' : ''}`;
+		<div class="sheet-actions">
+		<button class="btn primary" id="stay">Keep playing</button>
+		<div class="btn-row">
+			<button class="btn" id="later">Continue later</button>
+			<button class="btn" id="end">End and save</button>
+		</div>
+		${deletable() ? '<button class="btn end" id="delete">Delete game</button>' : ''}
+		</div>`;
 	$('#overlay').hidden = false;
 	$('#stay').addEventListener('click', closeSheet);
 	$('#later').addEventListener('click', () => { closeSheet(); show('home'); });
@@ -1019,7 +1058,7 @@ $('#leave').addEventListener('click', () => {
 		const b = e.currentTarget;
 		if (!b.classList.contains('confirm')) {
 			b.classList.add('confirm');
-			b.textContent = 'Wirklich? Die Ergebnisse sind dann weg';
+			b.textContent = 'Really? The results will be gone';
 			return;
 		}
 		closeSheet();

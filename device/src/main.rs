@@ -1,9 +1,10 @@
-//! Pfilomat at the board: the scores are typed on a portrait touch screen
-//! next to the dartboard, every input goes to the server. The native
+//! Pfilomat at the board: the scores are typed on a touch screen next to
+//! the dartboard, every input goes to the server. The native
 //! version of `app/` (the web app), with gpui.
 
 mod app;
 mod assets;
+mod comic;
 mod config;
 mod dev;
 mod game;
@@ -12,7 +13,6 @@ mod model;
 mod net;
 mod setup;
 mod sheets;
-mod stamp;
 mod theme;
 mod ui;
 mod won;
@@ -23,7 +23,7 @@ use gpui::{
 
 use crate::app::Device;
 use crate::net::Net;
-use crate::theme::{DESIGN_HEIGHT, DESIGN_WIDTH};
+use crate::theme::PORTRAIT;
 
 /// Waits up to 30 s for the compositor's socket: at boot the service can
 /// start before the compositor listens, gpui then panics.
@@ -60,7 +60,7 @@ fn main() {
 				window_bounds: cfg!(debug_assertions).then(|| {
 					WindowBounds::Windowed(Bounds {
 						origin: point(px(0.), px(0.)),
-						size: size(px(DESIGN_WIDTH), px(DESIGN_HEIGHT)),
+						size: size(px(PORTRAIT.0), px(PORTRAIT.1)),
 					})
 				}),
 				..Default::default()

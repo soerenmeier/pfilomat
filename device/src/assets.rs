@@ -13,6 +13,10 @@ const fn icon(path: &'static str) -> &'static [u8] {
 const FILES: &[(&str, &[u8])] = &[
 	("poster.jpg", include_bytes!("../assets/poster.jpg")),
 	(
+		"poster-land.jpg",
+		include_bytes!("../assets/poster-land.jpg"),
+	),
+	(
 		"icons/back.svg",
 		icon(
 			r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>"#,
@@ -50,8 +54,8 @@ const FILES: &[(&str, &[u8])] = &[
 	),
 ];
 
-/// Archivo in its normal width and condensed (the numbers), static
-/// instances of the variable font the web app uses.
+/// Archivo for text (static instances of the variable font the web app
+/// uses), Luckiest Guy for numbers, Bangers for the shouting words.
 const FONTS: &[&[u8]] = &[
 	include_bytes!("../assets/fonts/Archivo-400.ttf"),
 	include_bytes!("../assets/fonts/Archivo-500.ttf"),
@@ -59,9 +63,8 @@ const FONTS: &[&[u8]] = &[
 	include_bytes!("../assets/fonts/Archivo-700.ttf"),
 	include_bytes!("../assets/fonts/Archivo-800.ttf"),
 	include_bytes!("../assets/fonts/Archivo-900.ttf"),
-	include_bytes!("../assets/fonts/ArchivoCondensed-700.ttf"),
-	include_bytes!("../assets/fonts/ArchivoCondensed-800.ttf"),
-	include_bytes!("../assets/fonts/ArchivoCondensed-900.ttf"),
+	include_bytes!("../assets/fonts/LuckiestGuy.ttf"),
+	include_bytes!("../assets/fonts/Bangers.ttf"),
 ];
 
 impl AssetSource for Assets {

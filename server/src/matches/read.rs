@@ -381,6 +381,70 @@ async fn one(
 	}))
 }
 
+/// The winner of the week on the office screen
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct WeekWinner {
+	pub name: String,
+	/// matches won this week
+	pub wins: u32,
+	/// ended matches played this week
+	pub matches: u32,
+	/// the 3 dart average over those matches, one decimal
+	pub average: f64,
+}
+
+impl Matches {
+	/// Who won the most of the ended matches received since `since`
+	/// (seconds), the better average over them breaks a tie; archived
+	/// matches don't count, guests count with their name
+	pub fn week_winner(
+		&self,
+		users: &Users,
+		since: i64,
+	) -> Result<Option<WeekWinner>> {
+		let mut by_player: HashMap<PlayerRef, (u32, u32, Stats)> =
+			HashMap::new();
+		for m in self.load_where(None, Some(since))? {
+			if m.archived {
+				continue;
+			}
+			let Some(game) = m.game() else { continue };
+			if !game.ended {
+				continue;
+			}
+			let winner = game.winner();
+			for (i, p) in m.players.iter().enumerate() {
+				let e =
+					by_player.entry(p.clone()).or_insert((0, 0, Stats::new()));
+				if winner == Some(i) {
+					e.0 += 1;
+				}
+				e.1 += 1;
+				e.2.add(&Stats::of(&game, i));
+			}
+		}
+		let best = by_player
+			.into_iter()
+			.filter(|(_, (wins, ..))| *wins > 0)
+			// the key last, so a full tie doesn't flip between polls
+			.max_by(|(pa, a), (pb, b)| {
+				a.0.cmp(&b.0)
+					.then(a.2.average().total_cmp(&b.2.average()))
+					.then_with(|| pb.key().cmp(&pa.key()))
+			});
+		let Some((p, (wins, matches, stats))) = best else {
+			return Ok(None);
+		};
+		let names = Names::load(users, self)?;
+		Ok(Some(WeekWinner {
+			name: names.player(&p).name,
+			wins,
+			matches,
+			average: (stats.average() * 10.0).round() / 10.0,
+		}))
+	}
+}
+
 pub(super) fn routes() -> Router<AppState> {
 	Router::new()
 		.route("/players", get(players))

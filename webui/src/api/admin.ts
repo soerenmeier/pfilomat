@@ -78,6 +78,40 @@ export async function removeDevice(id: number): Promise<void> {
 	await del(`admin/devices/${id}`);
 }
 
+/** a screen elsewhere that reads a bit of Pfilomat (the office display) */
+export type Screen = {
+	id: number;
+	name: string;
+	/** seconds, when its token was made */
+	createdAt: number;
+	/** seconds, null if it never read */
+	lastSeen: number | null;
+};
+
+/** the token is only returned when it is made */
+export type ScreenToken = {
+	screen: Screen;
+	token: string;
+};
+
+export async function screens(): Promise<Screen[]> {
+	return await get('admin/screens');
+}
+
+/** a new screen, a name that exists is refused */
+export async function createScreen(name: string): Promise<ScreenToken> {
+	return await post('admin/screens', { name });
+}
+
+/** the old token stops working */
+export async function newScreenToken(id: number): Promise<ScreenToken> {
+	return await post(`admin/screens/${id}/token`);
+}
+
+export async function removeScreen(id: number): Promise<void> {
+	await del(`admin/screens/${id}`);
+}
+
 /** left out of the stats and lists, or taken back */
 export async function archiveMatch(
 	id: string,

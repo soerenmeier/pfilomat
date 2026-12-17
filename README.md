@@ -37,6 +37,26 @@ be deleted until a leg was won; after that an admin can
 archive it on the website (`POST /api/admin/matches/{id}/archive`): it stays
 but is left out of the stats and lists. Guests have no login, only a name.
 
+## Screens
+
+A screen elsewhere, like the office display, shows the winner of the week.
+An admin adds it under Admin → Devices → Screens (or `pfilomat add-screen
+--name <name>`, which prints the token) and gets its token once. A name
+that exists is refused there, New token replaces it (the old one stops
+working); on the command line the same name again replaces it. The screen
+reads
+
+```sh
+curl -H "Authorization: Bearer <token>" https://pfil.omat.li/api/screen/darts
+```
+
+`{"week":{"name":"Sandro","wins":4,"matches":7,"average":52.3}}`, or
+`{"week":null}` without a won match this week: the ended, not archived
+matches the server received since Monday 00:00 in Zurich, the player who
+won the most of them (a match goes to the most legs, nobody on a tie), a
+tie broken by the better 3 dart average over the week. Guests count with
+their name. The token can read nothing else.
+
 ## Running
 
 The server listens on `127.0.0.1:8080` by default and belongs behind a

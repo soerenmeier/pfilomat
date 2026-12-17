@@ -1,8 +1,9 @@
 <script module lang="ts">
-	import { devices } from '@/api/admin';
+	import { devices, screens } from '@/api/admin';
 
 	export async function loadProps() {
-		return { list: await devices() };
+		const [list, screenList] = await Promise.all([devices(), screens()]);
+		return { list, screenList };
 	}
 </script>
 
@@ -12,14 +13,17 @@
 		newDeviceCode,
 		removeDevice,
 		type Device,
+		type Screen,
 		type SetupCode,
 	} from '@/api/admin';
 	import { message } from '@/api/lib';
 	import AdminTabs from '@/components/AdminTabs.svelte';
 	import Button from '@/components/Button.svelte';
+	import Screens from '@/components/Screens.svelte';
 	import { ago, formatDate, formatPlainDate, formatTime } from '@/lib/format';
 
-	const { list }: { list: Device[] } = $props();
+	const { list, screenList }: { list: Device[]; screenList: Screen[] } =
+		$props();
 
 	// svelte-ignore state_referenced_locally
 	let all = $state<Device[]>(list);
@@ -225,6 +229,8 @@
 		code disconnects the device until it types the code.
 	</p>
 {/if}
+
+<Screens list={screenList} />
 
 <style lang="scss">
 	.key {

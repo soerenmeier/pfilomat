@@ -4,6 +4,7 @@ mod error;
 mod headers;
 mod limit;
 mod matches;
+mod screens;
 mod users;
 mod webui;
 
@@ -25,6 +26,7 @@ use crate::db::Db;
 use crate::devices::Devices;
 use crate::headers::Headers;
 use crate::matches::Matches;
+use crate::screens::Screens;
 use crate::users::Users;
 use crate::webui::Webui;
 
@@ -70,6 +72,12 @@ enum Cmd {
 		#[arg(long)]
 		admin: bool,
 	},
+	/// Add a screen (or give it a new token) and print its token, see
+	/// `screens`
+	AddScreen {
+		#[arg(long)]
+		name: String,
+	},
 }
 
 fn default_db_path() -> String {
@@ -100,6 +108,7 @@ fn default_app_dir() -> String {
 pub struct AppState {
 	devices: Devices,
 	matches: Matches,
+	screens: Screens,
 	users: Users,
 	webui: Webui,
 }
@@ -113,6 +122,12 @@ impl FromRef<AppState> for Devices {
 impl FromRef<AppState> for Matches {
 	fn from_ref(state: &AppState) -> Self {
 		state.matches.clone()
+	}
+}
+
+impl FromRef<AppState> for Screens {
+	fn from_ref(state: &AppState) -> Self {
+		state.screens.clone()
 	}
 }
 
@@ -134,6 +149,7 @@ fn create_app(state: AppState, headers: Headers, enable_cors: bool) -> Router {
 		.merge(users::routes())
 		.merge(devices::routes())
 		.merge(matches::routes())
+		.merge(screens::routes())
 		// the requests are small, big bodies only cost memory
 		.layer(DefaultBodyLimit::max(64 * 1024));
 
@@ -160,6 +176,7 @@ fn create_app(state: AppState, headers: Headers, enable_cors: bool) -> Router {
 				])
 				.allow_headers([
 					header::CONTENT_TYPE,
+					header::AUTHORIZATION,
 					"session-token".parse().unwrap(),
 					"device-key".parse().unwrap(),
 				]),
@@ -181,9 +198,26 @@ async fn main() {
 		.with_env_filter(args.tracing)
 		.init();
 
-	let db =
-		Db::open(&args.db, &[users::SCHEMA, devices::SCHEMA, matches::SCHEMA]);
+	let db = Db::open(
+		&args.db,
+		&[
+			users::SCHEMA,
+			devices::SCHEMA,
+			matches::SCHEMA,
+			screens::SCHEMA,
+		],
+	);
 	let users = Users::new(db.clone());
+	let screens = Screens::new(db.clone());
+
+	if let Some(Cmd::AddScreen { name }) = &args.cmd {
+		let (screen, token) = screens
+			.create_or_renew(name)
+			.expect("could not add the screen");
+		eprintln!("token of the screen {} (only shown now):", screen.name);
+		println!("{token}");
+		return;
+	}
 
 	if let Some(Cmd::AddUser {
 		username,
@@ -207,6 +241,7 @@ async fn main() {
 	let state = AppState {
 		devices: Devices::new(db.clone()),
 		matches: Matches::new(db),
+		screens,
 		users,
 		webui: Webui::new(&args.dist_dir, &args.app_dir),
 	};

@@ -22,17 +22,18 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   existing table goes through `db::add_columns` with a default, existing
   databases must keep working.
 - Who may do what is in a handler's signature: no extractor (pairing,
-  login), `DeviceAuth` (the `device-key` header: read players, write and
-  delete only the device's own matches), `Authed` (a logged in user),
-  `Admin`, `Reader` (user or device). Archived matches never reach
-  non-admins.
+  login), `DeviceAuth` (the `device-key` header: read players and add
+  guests, write and delete only the device's own matches), `Authed` (a
+  logged in user), `Admin`, `Reader` (user or device). Archived matches
+  never reach non-admins.
 - Secrets at rest are hashes (`db::sha256_hex` for session tokens, device
   keys and setup codes, bcrypt for passwords). Limits of wrong passwords
   and codes are in `limit.rs`; the server trusts `X-Real-IP` only from a
   loopback peer (it runs behind genco's nginx).
 - The webui (`webui/`, Svelte 5 + chuchi router like achtomat): pages in
-  `pages/`, requests in `api/` (one file per area), shared logic and
-  formatting in `lib/` (`format.ts`), components keep markup and wiring;
+  `pages/`, requests in `api/` (one file per area, shared helpers in
+  `api/lib.ts`), shared logic and formatting in `lib/` (`format.ts`),
+  components keep markup and wiring;
   state, requests and data transformation belong in a `.ts` module of
   their area. Every view state that matters has a url.
 - The device apps: `app/` is plain HTML, CSS and JS served under `/app/`,
@@ -56,6 +57,6 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
 - Comments say why, briefly; doc comments on what isn't obvious.
 - Commits: a short imperative subject in plain words, then a body that
   says what changed and why.
-- `main`/`master` only changes through pull requests with a review; a
+- `master` only changes through pull requests with a review; a
   push to `master` deploys the server and webui on gs3 (pfil.omat.li).
   The device app is released as an Iron OS package by hand.

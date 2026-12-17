@@ -1,5 +1,6 @@
 //! The app at the board: one view with the screens of `app/` (the web
 //! version), the match kept as its inputs and replayed for every frame.
+//! The window's shape picks the upright or the turned design.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -11,6 +12,7 @@ use gpui::{
 };
 use pfilomat_core::Input;
 
+use crate::comic::Art;
 use crate::dev::{DevInput, DevKey};
 use crate::model::{self, Match, Outcome, PlayerId};
 use crate::net::{Guest, Net, OpenMatch, OpenPlayer, Players, SyncState};
@@ -21,7 +23,7 @@ pub const MAX_PLAYERS: usize = 8;
 pub const CODE_LEN: usize = 6;
 /// the pause after a visit before the next player, like the bar
 pub const SWITCH: Duration = Duration::from_millis(500);
-/// how long a stamp (Bust!, 100+) is shown
+/// how long a burst (Bust!, 100+) is shown
 pub const BURST: Duration = Duration::from_millis(1000);
 const POLL: Duration = Duration::from_millis(200);
 
@@ -53,17 +55,8 @@ pub struct Person {
 pub struct Burst {
 	pub id: u64,
 	pub text: String,
-	/// 100+: yellow, else red (bust)
+	/// 100+: white letters, else red (bust)
 	pub ton: bool,
-}
-
-/// A rotated stamp drawn as an svg (gpui can't rotate boxes)
-#[derive(Clone)]
-pub struct Stamp {
-	pub image: Arc<Image>,
-	/// size of the rotated stamp, design px
-	pub w: f32,
-	pub h: f32,
 }
 
 /// The stage in window px: where it starts and how the design maps on it
@@ -104,7 +97,8 @@ pub struct Device {
 	pub focus: FocusHandle,
 	net_version: u64,
 	pub sync: SyncState,
-	pub stamps: HashMap<(String, u32), Stamp>,
+	/// the svgs of `comic`, per what they show and the scale
+	pub art: HashMap<(String, u32), Art>,
 	dev: Option<DevInput>,
 }
 
@@ -145,7 +139,7 @@ impl Device {
 			focus: cx.focus_handle(),
 			net_version: u64::MAX,
 			sync: SyncState::Saved,
-			stamps: HashMap::new(),
+			art: HashMap::new(),
 			dev: DevInput::start(),
 		}
 	}
@@ -648,22 +642,24 @@ impl Render for Device {
 	) -> impl IntoElement {
 		let view = window.viewport_size();
 		let (vw, vh) = (f32::from(view.width), f32::from(view.height));
-		// the portrait design fits into the window
-		let s = (vw / DESIGN_WIDTH).min(vh / DESIGN_HEIGHT).max(0.01);
-		set_scale(s);
+		// upright or turned, the design fits into the window
+		let turned = vw > vh;
+		let (dw, dh) = if turned { LANDSCAPE } else { PORTRAIT };
+		let s = (vw / dw).min(vh / dh).max(0.01);
+		set_stage(s, turned);
 		let sf = window.scale_factor();
 		let stage = Stage { s, sf };
 		// the stage starts on a whole device pixel, the keypad lines too
 		let snap = |v: f32| -> Pixels { px((v * sf).round() / sf) };
-		let left = snap((vw - DESIGN_WIDTH * s) / 2.);
-		let top = snap((vh - DESIGN_HEIGHT * s) / 2.);
+		let left = snap((vw - dw * s) / 2.);
+		let top = snap((vh - dh * s) / 2.);
 
 		let content: Div = match self.screen {
-			Screen::Connect => self.connect_view(cx),
-			Screen::Home => self.home(cx),
-			Screen::Players => self.players(cx),
-			Screen::Order => self.order_view(cx),
-			Screen::Game => self.game(stage, cx),
+			Screen::Connect => self.connect_view(window, cx),
+			Screen::Home => self.home(window, cx),
+			Screen::Players => self.players(window, cx),
+			Screen::Order => self.order_view(window, cx),
+			Screen::Game => self.game(stage, window, cx),
 			Screen::Won => self.won_view(window, cx),
 		};
 		let burst = if self.screen == Screen::Game {
@@ -671,7 +667,7 @@ impl Render for Device {
 		} else {
 			None
 		};
-		let sheet = self.sheet_view(cx);
+		let sheet = self.sheet_view(window, cx);
 
 		div()
 			.id("root")
@@ -687,8 +683,8 @@ impl Render for Device {
 					.absolute()
 					.left(left)
 					.top(top)
-					.w(u(DESIGN_WIDTH))
-					.h(u(DESIGN_HEIGHT))
+					.w(u(dw))
+					.h(u(dh))
 					.overflow_hidden()
 					.bg(rgb(PAPER))
 					.child(content.size_full())
@@ -698,23 +694,31 @@ impl Render for Device {
 	}
 }
 
-/// The dot with Gespeichert / Speichert… / Offline / Nicht gespeichert.
-pub fn sync_view(state: SyncState) -> Div {
-	let (color, label) = match state {
-		SyncState::Saved => (0x4f9a5cff, "Gespeichert"),
-		SyncState::Saving => ((YELLOW << 8) | 0xff, "Speichert…"),
-		SyncState::Offline => (0x13301c4d, "Offline"),
-		SyncState::Refused => ((RED << 8) | 0xff, "Nicht gespeichert"),
+/// The dot with Saved / Saving… / Offline / Not saved, the dot alone
+/// without `label`.
+pub fn sync_view(state: SyncState, label: bool) -> Div {
+	let (color, text) = match state {
+		SyncState::Saved => (0x3fbf5f, "Saved"),
+		SyncState::Saving => (YELLOW, "Saving…"),
+		SyncState::Offline => (PAPER_2, "Offline"),
+		SyncState::Refused => (RED, "Not saved"),
 	};
 	div()
 		.flex()
 		.flex_none()
 		.items_center()
 		.gap(u(12.))
-		.text_size(u(24.))
-		.font_weight(weight(700.))
+		.text_size(u(30.))
+		.font_weight(weight(800.))
 		.text_color(rgba_hsla(INK_SOFT))
 		.whitespace_nowrap()
-		.child(div().size(u(18.)).rounded_full().bg(rgba_hsla(color)))
-		.child(label)
+		.child(
+			div()
+				.size(u(22.))
+				.rounded_full()
+				.bg(rgb(color))
+				.border(u(3.))
+				.border_color(rgb(INK)),
+		)
+		.when(label, |d| d.child(text))
 }

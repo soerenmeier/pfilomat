@@ -80,9 +80,9 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .dots { background-image: var(--dots); background-size: 28px 28px; }
 
 .eyebrow {
-	font-size: 28px;
+	font-size: 34px;
 	font-weight: 800;
-	letter-spacing: .14em;
+	letter-spacing: .12em;
 	text-transform: uppercase;
 	color: var(--red);
 }
@@ -155,10 +155,10 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	align-items: center;
 	gap: 24px;
 	padding: 0 14px 0 12px;
-	font-size: 32px;
+	font-size: 38px;
 	font-weight: 800;
 	white-space: nowrap;
-	max-width: 1120px;
+	max-width: 1160px;
 }
 
 .resume .faces { display: flex; flex: none; }
@@ -167,7 +167,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .resume .face .gface { font-size: 40px; }
 .resume .face.more { display: grid; place-items: center; background: var(--yellow); color: var(--ink); font-size: 30px; font-weight: 900; }
 .resume-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.resume small { font-weight: 600; color: var(--ink-soft); margin-left: 12px; }
+.resume small { font-size: 32px; font-weight: 600; color: var(--ink-soft); margin-left: 12px; }
 .resume .go { margin-left: 20px; background: var(--yellow); color: var(--ink); border: 4px solid var(--ink); border-radius: 999px; padding: 16px 34px; font-family: "Bangers", sans-serif; font-size: 40px; letter-spacing: .04em; }
 
 /* ---------- Spieler / Reihenfolge ---------- */
@@ -183,8 +183,8 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .head h1 {
 	font-family: "Bangers", sans-serif;
 	font-weight: 400;
-	font-size: 120px;
-	line-height: .95;
+	font-size: 150px;
+	line-height: .9;
 	letter-spacing: .02em;
 	color: var(--yellow);
 	-webkit-text-stroke: 10px var(--ink);
@@ -223,7 +223,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .pick-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pick-name { font-size: 42px; font-weight: 800; }
+.pick-name { font-size: 46px; font-weight: 800; }
 .pick.on .pick-face { filter: none; opacity: 1; background: var(--yellow); box-shadow: 0 0 0 10px var(--yellow), 0 0 0 16px var(--ink), 12px 12px 0 16px var(--ink); }
 
 .gface {
@@ -267,8 +267,8 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .row-face { width: 180px; height: 180px; border-radius: 50%; overflow: hidden; flex: none; border: 5px solid var(--ink); }
 .row-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .row-face .gface { font-size: 90px; padding-top: 8px; }
-.row-name { font-size: 52px; font-weight: 900; }
-.row-name small { display: block; font-size: 26px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-top: 6px; }
+.row-name { font-size: 58px; font-weight: 900; }
+.row-name small { display: block; font-size: 30px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-top: 6px; }
 .row-arrows { margin-left: auto; display: flex; gap: 24px; }
 
 .arrow {
@@ -285,6 +285,14 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .arrow:disabled { background: transparent; color: rgba(22, 22, 22, .2); border-color: rgba(22, 22, 22, .2); box-shadow: none; }
+
+/* two or three players: big rows, the list fills the screen */
+.order-list:is(.n2, .n3) { gap: 44px; }
+.order-list:is(.n2, .n3) .row { height: 300px; }
+.order-list:is(.n2, .n3) .row-face { width: 220px; height: 220px; }
+.order-list:is(.n2, .n3) .row-name { font-size: 66px; }
+.order-list:is(.n2, .n3) .row-no { font-size: 160px; width: 100px; }
+.order-list:is(.n2, .n3) .arrow { width: 132px; height: 132px; font-size: 68px; }
 
 .order-list.n4 .row { height: 210px; }
 .order-list.n4 .row-face { width: 150px; height: 150px; }
@@ -317,7 +325,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	transition: opacity .15s;
 }
 
-.cta small { display: block; font-size: 28px; font-weight: 700; color: var(--yellow); margin-top: 4px; }
+.cta small { display: block; font-size: 32px; font-weight: 700; color: var(--yellow); margin-top: 4px; }
 .cta:disabled { opacity: .3; }
 
 /* ---------- Game ---------- */
@@ -330,12 +338,12 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	padding: 16px 40px 0;
 }
 
-.game-title { font-size: 46px; font-weight: 900; }
+.game-title { font-size: 54px; font-weight: 900; }
 .game-title span { color: var(--ink-soft); font-weight: 700; }
 
 .game-tag {
 	font-family: "Bangers", sans-serif;
-	font-size: 40px;
+	font-size: 46px;
 	letter-spacing: .05em;
 	color: var(--ink);
 	background: var(--yellow);
@@ -396,9 +404,9 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .face .gface { font-size: 64px; padding-top: 6px; }
 .thrower .face { border: 5px solid var(--ink); box-shadow: 0 0 0 7px var(--yellow); }
-.thrower-name { font-size: 50px; font-weight: 900; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thrower-name { font-size: 56px; font-weight: 900; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thrower-head > div:last-child { max-width: 100%; }
-.thrower-meta { font-size: 25px; font-weight: 600; color: rgba(255, 250, 240, .75); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.thrower-meta { font-size: 30px; font-weight: 600; color: rgba(255, 250, 240, .75); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 
 /* the rest: the hero, comic lettering on a burst */
 .thrower-rest {
@@ -411,7 +419,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	place-items: center;
 	padding-top: 34px;
 	background: url("assets/burst.png") center / contain no-repeat;
-	font-size: 210px;
+	font-size: 240px;
 	line-height: 1;
 	color: var(--card);
 	-webkit-text-stroke: 16px var(--ink);
@@ -422,7 +430,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .thrower-rest.bust { color: var(--red); }
 
 /* with three or four players the thrower's card is narrower */
-.board.many .thrower-rest { left: 230px; right: -10px; top: 0; height: 380px; font-size: 200px; padding-top: 30px; }
+.board.many .thrower-rest { left: 230px; right: -10px; top: 0; height: 380px; font-size: 210px; padding-top: 30px; }
 
 .legs { display: flex; gap: 8px; }
 .legs i { width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
@@ -452,7 +460,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	color: rgba(255, 250, 240, .35);
 }
 
-.throw small { font-family: "Archivo", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+.throw small { font-family: "Archivo", sans-serif; font-size: 24px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
 .throw.hit { background: var(--card); color: var(--ink); border: 5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
 .throw.bust { background: var(--red); color: var(--card); border: 5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
 .throw.route { border: 4px dashed var(--yellow); color: var(--yellow); }
@@ -469,7 +477,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .throw-sum b { font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 80px; line-height: 1; padding-top: 8px; }
-.throw-sum small { font-size: 18px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--card); opacity: .7; margin-top: 2px; }
+.throw-sum small { font-size: 24px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--card); opacity: .7; margin-top: 2px; }
 
 .waiting { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
 
@@ -488,21 +496,21 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .next-label {
-	font-size: 20px;
+	font-size: 26px;
 	font-weight: 900;
-	letter-spacing: .12em;
+	letter-spacing: .1em;
 	text-transform: uppercase;
 	color: var(--red);
 	margin-bottom: 8px;
 }
 
-.next .face { width: 80px; height: 80px; border: 4px solid var(--ink); }
+.next .face { width: 76px; height: 76px; border: 4px solid var(--ink); }
 
 /* several waiting: the label sits in the top corner of the first card */
-.next:not(.solo) .next-label { position: absolute; top: 12px; left: 26px; font-size: 18px; margin: 0; }
-.next:not(.solo):first-child { padding-top: 24px; }
+.next:not(.solo) .next-label { position: absolute; top: 14px; left: 24px; font-size: 24px; margin: 0; }
+.next:not(.solo):first-child { padding-top: 42px; }
 .next-text { min-width: 0; }
-.next-name { font-size: 31px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-name { font-size: 34px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .next .legs { margin-top: 8px; }
 .next-rest { margin-left: auto; font-size: 76px; line-height: 1; padding-top: 8px; }
 .waiting.n3 .next-rest { font-size: 64px; }
@@ -560,7 +568,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 .key:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
-.key small { font-family: "Archivo", sans-serif; font-size: 22px; font-weight: 900; letter-spacing: .08em; margin-top: 2px; opacity: .55; }
+.key small { font-family: "Archivo", sans-serif; font-size: 27px; font-weight: 900; letter-spacing: .08em; margin-top: 2px; opacity: .55; }
 .key.side { background: var(--paper-2); }
 .key.undo { background: var(--orange); }
 .key.undo svg { font-size: 84px; }
@@ -694,7 +702,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	text-shadow: 9px 9px 0 var(--ink);
 }
 
-.won-sub { margin-top: 18px; font-size: 36px; font-weight: 700; opacity: .8; }
+.won-sub { margin-top: 20px; font-size: 40px; font-weight: 700; opacity: .8; }
 
 .facts {
 	margin-top: 60px;
@@ -712,12 +720,12 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .fact { padding: 30px 10px 26px; text-align: center; }
 .fact + .fact { border-left: 5px solid var(--ink); }
 .fact b { display: block; font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 120px; line-height: 1; color: var(--ink); }
-.fact small { display: block; margin-top: 6px; font-size: 24px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.fact small { display: block; margin-top: 6px; font-size: 28px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
 
-.table { width: 100%; margin-top: 50px; border-collapse: collapse; font-size: 34px; }
+.table { width: 100%; margin-top: 50px; border-collapse: collapse; font-size: 38px; }
 .table th, .table td { padding: 18px 8px; text-align: right; }
 .table th:first-child, .table td:first-child { text-align: left; }
-.table th { font-size: 22px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; font-weight: 900; }
+.table th { font-size: 26px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; font-weight: 900; }
 .table td { font-weight: 800; font-variant-numeric: tabular-nums; }
 .table tr + tr td { border-top: 3px solid rgba(255, 250, 240, .2); }
 .table td.lead { color: var(--yellow); }
@@ -744,44 +752,62 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .overlay {
 	position: absolute;
 	inset: 0;
-	background: rgba(22, 22, 22, .55);
+	background: rgba(22, 22, 22, .6);
 	display: flex;
-	align-items: flex-end;
+	align-items: center;
+	justify-content: center;
 	z-index: 5;
 }
 
+/* a comic panel: paper, a thick outline, the title as a sticker on its edge */
 .sheet {
-	width: 100%;
-	background: var(--green) var(--dots);
-	background-size: 28px 28px;
-	color: var(--card);
-	border-top: 8px solid var(--ink);
-	border-radius: 56px 56px 0 0;
-	padding: 70px 88px 88px 80px;
+	position: relative;
+	width: 1120px;
+	background: var(--card);
+	color: var(--ink);
+	border: 8px solid var(--ink);
+	border-radius: 40px;
+	box-shadow: 18px 18px 0 var(--ink);
+	padding: 110px 64px 64px;
 	display: flex;
 	flex-direction: column;
 	gap: 30px;
-	animation: up .2s ease-out;
+	animation: pop .18s ease-out;
 }
 
-@keyframes up { from { transform: translateY(100%); } }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
 .sheet h2 {
+	position: absolute;
+	top: -70px;
+	left: 50px;
+	background: var(--yellow);
+	border: 7px solid var(--ink);
+	box-shadow: 10px 10px 0 var(--ink);
+	padding: 18px 40px 8px;
+	transform: rotate(-3deg);
 	font-family: "Bangers", sans-serif;
 	font-weight: 400;
-	font-size: 110px;
-	letter-spacing: .02em;
+	font-size: 104px;
+	letter-spacing: .03em;
 	line-height: 1;
-	color: var(--yellow);
-	-webkit-text-stroke: 10px var(--ink);
-	paint-order: stroke fill;
-	text-shadow: 7px 7px 0 var(--ink);
 }
-.sheet .sub { font-size: 32px; font-weight: 700; opacity: .75; margin-top: -10px; }
-.sheet .table { margin: 0 0 20px; }
 
-/* ending deletes the results: red, and a second tap to confirm */
-.btn.end { color: var(--red); }
-.btn.end.confirm { background: var(--red); color: var(--card); }
+.sheet .sub { font-size: 36px; font-weight: 800; color: var(--ink-soft); }
+
+/* the scores so far: on paper, numbers in the comic font */
+.sheet .table { margin: 0 0 16px; font-size: 42px; border-top: 5px solid var(--ink); }
+.sheet .table th { color: var(--red); opacity: 1; padding: 22px 8px 16px; }
+.sheet .table td { font-weight: 900; padding: 20px 8px; }
+.sheet .table td + td { font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 50px; padding-top: 26px; }
+.sheet .table tr + tr td { border-top: 3px solid rgba(22, 22, 22, .15); }
+.sheet .table td.lead { color: var(--orange); }
+.sheet .btn { box-shadow: 7px 7px 0 var(--ink); }
+.sheet .btn-row .btn { height: 130px; font-size: 38px; }
+
+/* ending deletes the results: small and red, a second tap to confirm */
+.btn.end { align-self: center; width: 560px; height: 104px; font-size: 34px; color: var(--red); border-color: var(--red); box-shadow: 5px 5px 0 var(--red); margin-top: 10px; }
+.btn.end.confirm { width: 100%; background: var(--red); color: var(--card); border-color: var(--ink); box-shadow: 7px 7px 0 var(--ink); }
 
 /* ---------- Connect ---------- */
 
@@ -828,7 +854,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	font-size: 24px;
+	font-size: 30px;
 	font-weight: 800;
 	color: var(--ink-soft);
 	white-space: nowrap;
@@ -860,12 +886,10 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 /* ---------- Guest name ---------- */
 
-.sheet .field { color: var(--ink); }
+.sheet .field { color: var(--ink); background: #fff; }
 
 /* the keyboard comes up from below, so the name is asked at the top */
-.overlay.top { align-items: flex-start; }
-.overlay.top .sheet { border-top: 0; border-bottom: 8px solid var(--ink); border-radius: 0 0 56px 56px; animation: down .2s ease-out; }
-@keyframes down { from { transform: translateY(-100%); } }
+.overlay.top { align-items: flex-start; padding-top: 170px; }
 
 /* the players after the next three: small faces with their rest */
 .next.rest {

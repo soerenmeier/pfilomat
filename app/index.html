@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
@@ -15,14 +15,14 @@
 		<header class="head">
 			<div>
 				<p class="eyebrow">Pfilomat</p>
-				<h1>Gerät verbinden</h1>
+				<h1>Connect device</h1>
 			</div>
 		</header>
-		<p class="lead">Ein Admin erstellt auf der Webseite unter Admin → Geräte einen Code. Hier die 6 Ziffern eingeben:</p>
+		<p class="lead">An admin makes a code on the website under Admin → Devices. Enter its 6 digits here:</p>
 		<form class="connect-form" id="connect-form">
 			<input class="field code" id="connect-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
 			<p class="error" id="connect-error" hidden></p>
-			<button class="cta" type="submit">Verbinden</button>
+			<button class="cta" type="submit">Connect</button>
 		</form>
 	</section>
 
@@ -35,13 +35,13 @@
 		<div class="sync home-sync" data-sync></div>
 	</section>
 
-	<!-- Spieler: pick who plays -->
+	<!-- Players: pick who plays -->
 	<section class="screen players" data-screen="players" hidden>
 		<header class="head">
-			<button class="back" data-go="home" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+			<button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
 			<div>
 				<p class="eyebrow" id="players-mode"></p>
-				<h1>Wer spielt?</h1>
+				<h1>Who plays?</h1>
 			</div>
 		</header>
 		<div class="grid" id="grid"></div>
@@ -50,13 +50,13 @@
 		</div>
 	</section>
 
-	<!-- Reihenfolge: move players up and down (Figma) -->
+	<!-- Order: move players up and down (Figma) -->
 	<section class="screen order" data-screen="order" hidden>
 		<header class="head">
-			<button class="back" data-go="players" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+			<button class="back" data-go="players" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
 			<div>
-				<p class="eyebrow">Wer wirft zuerst?</p>
-				<h1>Reihenfolge</h1>
+				<p class="eyebrow">Who throws first?</p>
+				<h1>Order</h1>
 			</div>
 		</header>
 		<div class="order-list" id="order-list"></div>
@@ -68,7 +68,7 @@
 	<!-- Game: the thrower, the next players beside, the Figma keypad -->
 	<section class="screen game" data-screen="game" hidden>
 		<header class="game-head">
-			<button class="back small" id="leave" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button>
+			<button class="back small" id="leave" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button>
 			<div class="game-title" id="game-title"></div>
 			<div class="sync" data-sync></div>
 			<div class="game-tag" id="game-tag"></div>

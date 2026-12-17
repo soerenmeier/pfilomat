@@ -39,26 +39,25 @@
 </script>
 
 <section>
-	<p class="eyebrow">Wer wirft wie</p>
-	<h1>Übersicht</h1>
+	<p class="eyebrow">Who throws how</p>
+	<h1>Overview</h1>
 	<p class="lead muted">
-		Tippe auf einen Spieler für alle Zahlen, die Kurve und wohin seine Darts
-		gehen.
+		Tap a player for all the numbers, the curve and where their darts go.
 	</p>
 
 	{#if ranking.length === 0}
-		<p class="card empty">Noch niemand hat gespielt.</p>
+		<p class="card empty">Nobody has played yet.</p>
 	{:else}
 		<div class="ranking">
 			<!-- the column names, only on wide screens -->
 			<div class="cols" aria-hidden="true">
 				<span class="rank">#</span>
-				<span class="who">Spieler</span>
+				<span class="who">Player</span>
 				<span>Ø</span>
 				<span>First 9 Ø</span>
 				<span>Legs</span>
 				<span>180</span>
-				<span>Höchstes Finish</span>
+				<span>Best finish</span>
 				<span>Checkout</span>
 				<span></span>
 			</div>
@@ -66,7 +65,7 @@
 			<ol>
 				{#each ranking as p, i (p.key)}
 					<li>
-						<a href="/spieler/{p.key}" class="row">
+						<a href="/players/{p.key}" class="row">
 							<span class="rank n">{i + 1}</span>
 							<span class="who">
 								<Avatar
@@ -78,7 +77,7 @@
 								<span class="name">
 									<b>{p.name}</b>
 									{#if p.guest}<span class="guest">
-											Gast
+											Guest
 										</span>{/if}
 								</span>
 							</span>
@@ -136,12 +135,12 @@
 
 <section class="latest">
 	<div class="head">
-		<h2>Letzte Spiele</h2>
-		<a href="/spiele">Alle Spiele ›</a>
+		<h2>Latest matches</h2>
+		<a href="/matches">All matches ›</a>
 	</div>
 	{#if latest.length === 0}
 		<p class="card empty">
-			Noch keine Spiele. Sie kommen vom Surface beim Board.
+			No matches yet. They come from the Surface at the board.
 		</p>
 	{:else}
 		<MatchList matches={latest.slice(0, LATEST)} />
@@ -188,15 +187,16 @@
 		padding: 0.9rem 0.9rem 0.9rem 0.8rem;
 		border-radius: var(--radius);
 		background-color: var(--card);
-		box-shadow: inset 0 0 0 3px var(--line);
+		border: var(--outline);
+		box-shadow: var(--shadow);
 		text-decoration: none;
 		transition:
-			box-shadow 0.15s,
+			box-shadow 0.08s,
 			background-color 0.15s,
 			transform 0.08s;
 
 		&:hover {
-			box-shadow: inset 0 0 0 3px var(--ink);
+			background-color: var(--yellow-soft);
 
 			.chevron {
 				background-color: var(--yellow);
@@ -205,8 +205,17 @@
 		}
 
 		&:active {
-			transform: scale(0.99);
+			transform: translate(2px, 2px);
+			box-shadow: var(--shadow-small);
 		}
+	}
+
+	/* the leader: yellow with dots, like the first in the order */
+	li:first-child .row {
+		background: var(--dots), var(--yellow);
+		background-size:
+			10px 10px,
+			auto;
 	}
 
 	.cols {
@@ -248,7 +257,7 @@
 	.guest {
 		padding: 0.05rem 0.5rem;
 		border-radius: 999px;
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		border: 2px solid var(--ink-soft);
 		font-size: 0.65rem;
 		font-weight: 800;
 		letter-spacing: 0.15em;
@@ -263,8 +272,9 @@
 		align-items: flex-end;
 
 		b {
-			font-size: 2.3rem;
+			font-size: 2.2rem;
 			line-height: 0.95;
+			padding-top: 0.12em;
 		}
 
 		small {
@@ -280,7 +290,8 @@
 		height: 1.6rem;
 		margin-left: -0.3rem;
 		border-radius: 50%;
-		background-color: var(--paper-2);
+		background-color: var(--card);
+		border: 2px solid var(--ink);
 		font-size: 1.3rem;
 		font-weight: 800;
 		line-height: 1;

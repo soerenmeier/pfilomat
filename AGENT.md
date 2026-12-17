@@ -50,8 +50,10 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   (eyebrows, "starts", "Next up", fact and table headers) and the place
   sticker; never for keys, buttons or states (Double and Triple stay
   yellow and orange). Numbers in Luckiest Guy, shouting words (headlines,
-  bursts) in Bangers, text in Archivo. English texts in the board app;
-  the webui is still German.
+  bursts) in Bangers, text in Archivo. The webui has the same look,
+  calmer for reading: outlined cards with hard shadows, comic headlines
+  and numbers, halftone only on highlights. English texts everywhere,
+  also in the server's error messages.
 - Rust is formatted with `cargo fmt` (hard tabs, max width 80) and has to
   pass `cargo clippy --all-targets` without warnings and `cargo test`.
   Svelte and TypeScript use prettier (`npm run format`, tabs, single

@@ -35,7 +35,7 @@
 {/if}
 
 <style lang="scss">
-	/* round pills like the buttons on the device */
+	/* round pills with an ink outline and a hard shadow, like the board */
 	.btn {
 		display: inline-flex;
 		align-items: center;
@@ -44,16 +44,20 @@
 		min-height: 2.9rem;
 		padding: 0.6rem 1.4rem;
 		border-radius: 999px;
+		border: var(--outline);
+		box-shadow: var(--shadow-small);
 		font-size: 1rem;
 		font-weight: 800;
 		text-decoration: none;
 		white-space: nowrap;
 		transition:
 			transform 0.08s ease,
+			box-shadow 0.08s ease,
 			opacity 0.15s ease;
 
 		&:active:not(:disabled) {
-			transform: scale(0.97);
+			transform: translate(2px, 2px);
+			box-shadow: 1px 1px 0 var(--ink);
 		}
 
 		&:disabled {
@@ -80,16 +84,16 @@
 	}
 
 	.dark {
-		background-color: var(--ink);
-		color: var(--on-ink);
+		background-color: var(--green);
+		color: var(--on-green);
 	}
 
 	.outline {
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		background-color: var(--card);
 		color: var(--ink);
 
 		&:hover:not(:disabled) {
-			box-shadow: inset 0 0 0 2px var(--ink);
+			background-color: var(--yellow-soft);
 		}
 	}
 

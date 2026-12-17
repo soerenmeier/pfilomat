@@ -1,7 +1,7 @@
 <div class="card msg">
-	<p class="eyebrow">Daneben</p>
-	<h1>Diese Seite gibt es nicht</h1>
-	<a href="/">Zurück zur Übersicht</a>
+	<p class="eyebrow">Missed</p>
+	<h1>This page doesn't exist</h1>
+	<a href="/">Back to the overview</a>
 </div>
 
 <style lang="scss">

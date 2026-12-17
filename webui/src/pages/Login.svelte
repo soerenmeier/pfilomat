@@ -28,12 +28,12 @@
 </script>
 
 <div class="login card">
-	<p class="eyebrow">Darts-Statistik</p>
-	<h1>Anmelden</h1>
+	<p class="eyebrow">Darts stats</p>
+	<h1>Log in</h1>
 
 	<form {onsubmit}>
 		<label>
-			<span class="eyebrow">Benutzername</span>
+			<span class="eyebrow">Username</span>
 			<input
 				type="text"
 				bind:value={username}
@@ -44,7 +44,7 @@
 			/>
 		</label>
 		<label>
-			<span class="eyebrow">Passwort</span>
+			<span class="eyebrow">Password</span>
 			<input
 				type="password"
 				bind:value={password}
@@ -57,7 +57,7 @@
 			<p class="error" role="alert">{error}</p>
 		{/if}
 
-		<Button type="submit" size="big" disabled={loading}>Los</Button>
+		<Button type="submit" size="big" disabled={loading}>Let's go</Button>
 	</form>
 </div>
 

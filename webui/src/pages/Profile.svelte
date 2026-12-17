@@ -20,7 +20,7 @@
 		error = null;
 		done = false;
 		if (nw !== repeat) {
-			error = 'Die neuen Passwörter sind nicht gleich';
+			error = "The new passwords don't match";
 			return;
 		}
 		loading = true;
@@ -40,11 +40,11 @@
 {#if session.user}
 	{@const user = session.user}
 	<p class="eyebrow">@{user.username}</p>
-	<h1>Profil</h1>
+	<h1>Profile</h1>
 
 	<div class="grid">
 		<section class="card block portrait">
-			<h2>Porträt</h2>
+			<h2>Portrait</h2>
 			<AvatarUpload
 				{user}
 				upload={uploadAvatar}
@@ -52,13 +52,12 @@
 				size={8}
 			/>
 			<p class="muted hint">
-				Wird auf dem Surface und hier gezeigt. Das Bild wird quadratisch
-				zugeschnitten.
+				Shown on the Surface and here. The picture is cut to a square.
 			</p>
 		</section>
 
 		<section class="card block">
-			<h2>Passwort ändern</h2>
+			<h2>Change password</h2>
 			<form {onsubmit}>
 				<input
 					type="text"
@@ -69,7 +68,7 @@
 					tabindex="-1"
 				/>
 				<label>
-					<span class="eyebrow">Altes Passwort</span>
+					<span class="eyebrow">Old password</span>
 					<input
 						type="password"
 						bind:value={old}
@@ -78,7 +77,7 @@
 					/>
 				</label>
 				<label>
-					<span class="eyebrow">Neues Passwort</span>
+					<span class="eyebrow">New password</span>
 					<input
 						type="password"
 						bind:value={nw}
@@ -89,7 +88,7 @@
 					/>
 				</label>
 				<label>
-					<span class="eyebrow">Neues Passwort wiederholen</span>
+					<span class="eyebrow">Repeat the new password</span>
 					<input
 						type="password"
 						bind:value={repeat}
@@ -98,18 +97,18 @@
 					/>
 				</label>
 				<p class="muted hint">
-					Mindestens 8 Zeichen. Andere Geräte werden abgemeldet.
+					At least 8 characters. Other devices are logged out.
 				</p>
 
 				{#if error}
 					<p class="error" role="alert">{error}</p>
 				{/if}
 				{#if done}
-					<p class="ok" role="status">Das Passwort ist geändert.</p>
+					<p class="ok" role="status">The password is changed.</p>
 				{/if}
 
 				<Button type="submit" disabled={loading}>
-					Passwort ändern
+					Change password
 				</Button>
 			</form>
 		</section>

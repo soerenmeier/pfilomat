@@ -8,23 +8,23 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[derive(Debug, thiserror::Error, Clone, Serialize)]
 #[serde(tag = "type", content = "detail", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Error {
-	#[error("Benutzername oder Passwort falsch")]
+	#[error("Wrong username or password")]
 	LoginIncorrect,
-	#[error("Zu viele falsche Passwörter, versuch es in 15 Minuten wieder")]
+	#[error("Too many wrong passwords, try again in 15 minutes")]
 	TooManyFails,
-	#[error("Bitte melde dich an")]
+	#[error("Please log in")]
 	MissingSessionToken,
-	#[error("Die Sitzung ist abgelaufen")]
+	#[error("The session has expired")]
 	InvalidSessionToken,
-	#[error("Zu viele falsche Codes, versuch es in 15 Minuten wieder")]
+	#[error("Too many wrong codes, try again in 15 minutes")]
 	TooManyCodes,
-	#[error("Gerade zu viele Anmeldungen, versuch es gleich nochmal")]
+	#[error("Too many logins right now, try again in a moment")]
 	Busy,
-	#[error("Dafür fehlen dir die Rechte")]
+	#[error("You don't have the rights for that")]
 	Forbidden,
-	#[error("Das Gerät ist nicht verbunden")]
+	#[error("The device isn't connected")]
 	InvalidDeviceKey,
-	#[error("Nicht gefunden")]
+	#[error("Not found")]
 	NotFound,
 	/// the detail says what is wrong, for the user
 	#[error("{0}")]

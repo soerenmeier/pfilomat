@@ -242,9 +242,7 @@ impl Users {
 	fn remove(&self, id: i64, by: i64) -> Result<()> {
 		let user = self.user(id)?;
 		if id == by {
-			return Err(Error::Invalid(
-				"Du kannst dich nicht selbst löschen".into(),
-			));
+			return Err(Error::Invalid("You can't delete yourself".into()));
 		}
 		let conn = self.conn();
 		if user.is_admin && admins(&conn)? <= 1 {
@@ -258,8 +256,7 @@ impl Users {
 		if played > 0 {
 			let games = crate::matches::in_games(played);
 			return Err(Error::Invalid(format!(
-				"{} hat in {games} mitgespielt, die Statistik ginge \
-				 verloren",
+				"{} played in {games}, the stats would be lost",
 				user.name
 			)));
 		}
@@ -556,7 +553,7 @@ pub fn insert_user(
 		.optional()?
 		.is_some();
 	if taken {
-		return Err(Error::Invalid("Den Benutzernamen gibt es schon".into()));
+		return Err(Error::Invalid("The username is taken".into()));
 	}
 	conn.execute(
 		"INSERT INTO users \
@@ -596,8 +593,7 @@ fn check_username(username: &str) -> Result<String> {
 		});
 	if !ok {
 		return Err(Error::Invalid(
-			"Der Benutzername darf nur Buchstaben, Zahlen, - _ und . haben"
-				.into(),
+			"The username may only have letters, digits, - _ and .".into(),
 		));
 	}
 	Ok(username)
@@ -607,7 +603,7 @@ pub fn check_name(name: &str) -> Result<String> {
 	let name = name.trim();
 	if name.is_empty() || name.chars().count() > MAX_NAME_LEN {
 		return Err(Error::Invalid(format!(
-			"Der Name braucht 1 bis {MAX_NAME_LEN} Zeichen"
+			"The name needs 1 to {MAX_NAME_LEN} characters"
 		)));
 	}
 	Ok(name.to_string())
@@ -622,7 +618,7 @@ fn admins(conn: &rusqlite::Connection) -> Result<i64> {
 }
 
 fn last_admin() -> Error {
-	Error::Invalid("Es braucht mindestens einen Admin".into())
+	Error::Invalid("There has to be at least one admin".into())
 }
 
 /// Stores the hash and ends the sessions of the user, except `keep`
@@ -653,7 +649,7 @@ async fn hash_password_blocking(password: String) -> Result<String> {
 fn hash_password(password: &str) -> Result<String> {
 	if password.len() < 8 || password.len() > MAX_PASSWORD_LEN {
 		return Err(Error::Invalid(format!(
-			"Das Passwort braucht 8 bis {MAX_PASSWORD_LEN} Zeichen"
+			"The password needs 8 to {MAX_PASSWORD_LEN} characters"
 		)));
 	}
 	bcrypt::hash(password, bcrypt::DEFAULT_COST)
@@ -715,7 +711,7 @@ async fn change_password(
 		.await
 		.map_err(|e| match e {
 			Error::LoginIncorrect => {
-				Error::Invalid("Das alte Passwort stimmt nicht".into())
+				Error::Invalid("The old password is wrong".into())
 			}
 			e => e,
 		})?;
@@ -745,16 +741,16 @@ async fn upload_avatar(
 		|| body.starts_with(b"\x89PNG")
 		|| (body.len() > 12 && &body[8..12] == b"WEBP");
 	if !ok_mime || !ok_magic {
-		return Err(Error::Invalid("Nur JPEG, PNG oder WebP".into()));
+		return Err(Error::Invalid("Only JPEG, PNG or WebP".into()));
 	}
 	// the webui makes it 512px, bigger ones are not decoded by every viewer
 	// and the board: a small file can say it is huge
 	let size = imagesize::blob_size(body)
-		.map_err(|_| Error::Invalid("Das Bild ist kaputt".into()))?;
+		.map_err(|_| Error::Invalid("The picture is broken".into()))?;
 	if size.width > MAX_AVATAR_SIDE || size.height > MAX_AVATAR_SIDE {
 		return Err(Error::Invalid(format!(
-			"Das Bild darf höchstens {MAX_AVATAR_SIDE} Pixel breit und hoch \
-			 sein"
+			"The picture may be at most {MAX_AVATAR_SIDE} pixels wide and \
+			 high"
 		)));
 	}
 	Ok(Json(users.set_avatar(id, mime, body)?))

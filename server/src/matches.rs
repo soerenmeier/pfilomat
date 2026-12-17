@@ -241,12 +241,12 @@ pub struct Matches {
 	db: Db,
 }
 
-/// "einem Spiel", "3 Spielen"
+/// "one match", "3 matches"
 pub fn in_games(n: i64) -> String {
 	if n == 1 {
-		"einem Spiel".into()
+		"one match".into()
 	} else {
-		format!("{n} Spielen")
+		format!("{n} matches")
 	}
 }
 
@@ -286,9 +286,7 @@ impl Matches {
 			&& !old.goes_on_with(m)
 		{
 			return Err(Error::Invalid(
-				"Ein Leg ist schon gewonnen, das Spiel kann nur noch \
-				 weitergehen"
-					.into(),
+				"A leg is already won, the match can only go on".into(),
 			));
 		}
 
@@ -417,7 +415,7 @@ impl Matches {
 		Ok(())
 	}
 
-	/// The device takes a match back ("Spiel löschen"), only until a leg
+	/// The device takes a match back ("Delete game"), only until a leg
 	/// was won: then it counts, an admin can still archive it
 	fn remove(&self, device_id: i64, id: &str) -> Result<()> {
 		let owner: Option<Option<i64>> = self
@@ -439,9 +437,7 @@ impl Matches {
 			.is_some_and(|g| g.won_a_leg());
 		if won {
 			return Err(Error::Invalid(
-				"Ein Leg ist schon gewonnen, das Spiel kann nur noch beendet \
-				 werden"
-					.into(),
+				"A leg is already won, the match can only be ended".into(),
 			));
 		}
 		self.db.conn().execute(
@@ -681,8 +677,8 @@ fn merge_guest_in(
 	if together > 0 {
 		let games = in_games(together);
 		return Err(Error::Invalid(format!(
-			"{name} hat schon in {games} mit diesem Benutzer gespielt, \
-			 das ginge nicht auf"
+			"{name} already played in {games} with this user, that \
+			 wouldn't add up"
 		)));
 	}
 	let n = tx.execute(

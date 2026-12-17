@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { matches } from '@/api/matches';
 
-	/** ?archiviert=1 adds the archived matches, for admins */
-	export async function loadProps({ archiviert }: { archiviert?: string }) {
-		const archived = archiviert === '1';
+	/** ?archived=1 adds the archived matches, for admins */
+	export async function loadProps({ archived: on }: { archived?: string }) {
+		const archived = on === '1';
 		return { first: await matches(undefined, archived), archived };
 	}
 </script>
@@ -25,7 +25,7 @@
 
 	/** in the url, so reload and back keep it */
 	function showArchived(on: boolean) {
-		router.open(on ? '/spiele?archiviert=1' : '/spiele');
+		router.open(on ? '/matches?archived=1' : '/matches');
 	}
 
 	// svelte-ignore state_referenced_locally
@@ -50,18 +50,18 @@
 	}
 </script>
 
-<p class="eyebrow">Vom Surface beim Board</p>
+<p class="eyebrow">From the Surface at the board</p>
 <div class="title">
-	<h1>Spiele</h1>
+	<h1>Matches</h1>
 	{#if session.user?.isAdmin}
 		<Switch bind:checked={() => archived, showArchived}>
-			Archivierte zeigen
+			Show archived
 		</Switch>
 	{/if}
 </div>
 
 {#if list.length === 0}
-	<p class="card empty">Noch keine Spiele.</p>
+	<p class="card empty">No matches yet.</p>
 {:else}
 	<MatchList matches={list} />
 {/if}
@@ -73,7 +73,7 @@
 {#if more}
 	<div class="more">
 		<Button variant="outline" onclick={loadMore} disabled={loading}>
-			{loading ? 'Lädt …' : 'Mehr laden'}
+			{loading ? 'Loading …' : 'Load more'}
 		</Button>
 	</div>
 {/if}

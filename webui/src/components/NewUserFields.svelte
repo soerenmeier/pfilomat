@@ -8,7 +8,7 @@
 <!-- the fields of a new user, for a new one and a guest who becomes one -->
 <div class="fields">
 	<label>
-		<span class="eyebrow">Benutzername</span>
+		<span class="eyebrow">Username</span>
 		<input
 			bind:value={user.username}
 			autocapitalize="none"
@@ -27,7 +27,7 @@
 		/>
 	</label>
 	<label>
-		<span class="eyebrow">Passwort</span>
+		<span class="eyebrow">Password</span>
 		<input
 			type="password"
 			bind:value={user.password}
@@ -38,10 +38,7 @@
 		/>
 	</label>
 </div>
-<Switch
-	bind:checked={user.isAdmin}
-	hint="Darf Benutzer, Gäste und Geräte verwalten"
->
+<Switch bind:checked={user.isAdmin} hint="Can manage users, guests and devices">
 	Admin
 </Switch>
 

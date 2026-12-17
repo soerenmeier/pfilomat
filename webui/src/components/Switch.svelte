@@ -18,7 +18,7 @@
 	}: Props = $props();
 </script>
 
-<!-- a checkbox that looks like the switches on a can machine -->
+<!-- a checkbox that looks like a switch -->
 <label class="switch" class:disabled>
 	<input type="checkbox" role="switch" bind:checked {disabled} />
 	<span class="track" aria-hidden="true"><span class="knob"></span></span>
@@ -63,7 +63,7 @@
 		height: 1.9rem;
 		border-radius: 999px;
 		background-color: var(--paper-2);
-		box-shadow: inset 0 0 0 2px var(--ink-faint);
+		border: var(--outline);
 		transition:
 			background-color 0.15s,
 			box-shadow 0.15s;
@@ -71,28 +71,24 @@
 
 	.knob {
 		position: absolute;
-		top: 0.25rem;
-		left: 0.25rem;
-		width: 1.4rem;
-		height: 1.4rem;
+		top: 0.15rem;
+		left: 0.15rem;
+		width: 1.2rem;
+		height: 1.2rem;
 		border-radius: 50%;
 		background-color: var(--card);
-		box-shadow:
-			0 0 0 2px var(--ink-faint),
-			0 2px 4px rgba(19, 48, 28, 0.2);
+		border: 2px solid var(--ink);
 		transition:
 			transform 0.15s ease,
 			background-color 0.15s;
 	}
 
 	input:checked + .track {
-		background-color: var(--ink);
-		box-shadow: none;
+		background-color: var(--green);
 
 		.knob {
 			transform: translateX(1.3rem);
 			background-color: var(--yellow);
-			box-shadow: none;
 		}
 	}
 

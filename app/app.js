@@ -291,14 +291,22 @@ $('#connect-form').addEventListener('submit', async e => {
 
 // zoom instead of a transform: the layout then snaps to whole pixels,
 // so the keypad lines stay the same width everywhere
+// The Surface below gliss' bar, upright or turned: the layout follows
+// the shape of the window
+const PORTRAIT = { w: 1280, h: 1868 };
+const LANDSCAPE = { w: 1920, h: 1228 };
+let screenSize = PORTRAIT;
+
 function fit() {
-	const s = Math.min(innerWidth / 1280, innerHeight / 1868);
+	const size = (screenSize = innerWidth > innerHeight ? LANDSCAPE : PORTRAIT);
+	const s = Math.min(innerWidth / size.w, innerHeight / size.h);
 	const stage = $('#stage');
+	stage.classList.toggle('land', size === LANDSCAPE);
 	const f = s * devicePixelRatio;
 	stage.style.zoom = s;
 	// start the stage on a whole device pixel too
-	stage.style.marginLeft = `${Math.round((innerWidth / s - 1280) / 2 * f) / f}px`;
-	stage.style.marginTop = `${Math.round((innerHeight / s - 1868) / 2 * f) / f}px`;
+	stage.style.marginLeft = `${Math.round((innerWidth / s - size.w) / 2 * f) / f}px`;
+	stage.style.marginTop = `${Math.round((innerHeight / s - size.h) / 2 * f) / f}px`;
 }
 addEventListener('resize', () => {
 	fit();
@@ -849,25 +857,36 @@ function renderGame() {
 	const board = $('#board');
 	board.classList.toggle('many', n > 2);
 	board.classList.toggle('switching', locked);
-	board.style.gridTemplateColumns = n === 1 ? '1fr' : n === 2 ? '1fr 330px' : '1fr 420px';
+	board.classList.toggle('solo', n === 1);
 	board.innerHTML = html;
 	renderPad();
 }
 
 // Figma keypad: 1-20 in four columns, side column undo / 0 / 25 / 50,
 // Double | Triple across the bottom, each half the width
-const PAD = { top: 706, line: 14, margin: 20, rows: [1, 1, 1, 1, 1, 1.08] };
+// Upright it takes the lower part of the screen, turned the right part
+const PAD = {
+	line: 14,
+	margin: 20,
+	rows: [1, 1, 1, 1, 1, 1.08],
+	portrait: { x: 0, y: 706 },
+	landscape: { x: 880, y: 0 },
+};
 
 // key edges in whole device pixels: col/row are [start, end) in grid cells
 function padLayout() {
 	const f = (parseFloat($('#stage').style.zoom) || 1) * devicePixelRatio;
 	const m = Math.round(PAD.margin * f);
-	const top = Math.round(PAD.top * f);
+	const size = screenSize;
+	const at = size === LANDSCAPE ? PAD.landscape : PAD.portrait;
+	const left = Math.round(at.x * f);
+	const top = Math.round(at.y * f);
+	$('#pad').style.left = `${left / f}px`;
 	$('#pad').style.top = `${top / f}px`;
 	const line = Math.max(1, Math.round(PAD.line * f));
 	// the keys inside a margin, the last edge W is the right end of the keys
-	const W = Math.round(1280 * f) - m;
-	const H = Math.round(1868 * f) - top - 2 * m;
+	const W = Math.round(size.w * f) - left - m;
+	const H = Math.round(size.h * f) - top - 2 * m;
 	// five equal key columns, each followed by a gap (the last one outside)
 	const xs = [0, 1, 2, 3, 4, 5].map(i => m + Math.round(i * (W - m + line) / 5));
 	const units = PAD.rows.reduce((a, b) => a + b, 0);
@@ -958,11 +977,13 @@ function renderWon(id, finish, darts) {
 	const next = esc(person(match.order[(match.starter + 1) % match.order.length]).name);
 	// five and more players: smaller, so the table fits
 	$('#won').classList.toggle('many', match.order.length > 4);
-	$('#won').innerHTML = `
+	// two groups: one below the other upright, side by side turned
+	$('#won').innerHTML = `<div class="won-main">
 		<div class="won-face">${face(id)}</div>
 		<div class="won-stamp">Leg ${match.leg}!</div>
 		<div class="won-title">${esc(person(id).name)} checks out ${finish}</div>
 		<div class="won-sub">with ${darts.join(' · ')}</div>
+		</div><div class="won-side">
 		<div class="facts">
 			<div class="fact"><b>${st.legDarts}</b><small>Darts</small></div>
 			<div class="fact"><b>${avg(st.legPoints, st.legDarts)}</b><small>Ø Leg</small></div>
@@ -975,7 +996,7 @@ function renderWon(id, finish, darts) {
 				<button class="btn" id="won-undo">Undo</button>
 				<button class="btn" id="won-quit">End game</button>
 			</div>
-		</div>`;
+		</div></div>`;
 	$('#next-leg').addEventListener('click', nextLeg);
 	$('#won-undo').addEventListener('click', undo);
 	$('#won-quit').addEventListener('click', endMatch);
@@ -1007,14 +1028,18 @@ const deletable = () => !match.order.some(id => match.legs[id] > 0);
 $('#leave').addEventListener('click', () => {
 	$('#sheet').innerHTML = `
 		<h2>Leave the game?</h2>
-		<p class="sub">Leg ${match.leg} · Round ${match.round}</p>
-		${table()}
+		<div class="sheet-main">
+			<p class="sub">Leg ${match.leg} · Round ${match.round}</p>
+			${table()}
+		</div>
+		<div class="sheet-actions">
 		<button class="btn primary" id="stay">Keep playing</button>
 		<div class="btn-row">
 			<button class="btn" id="later">Continue later</button>
 			<button class="btn" id="end">End and save</button>
 		</div>
-		${deletable() ? '<button class="btn end" id="delete">Delete game</button>' : ''}`;
+		${deletable() ? '<button class="btn end" id="delete">Delete game</button>' : ''}
+		</div>`;
 	$('#overlay').hidden = false;
 	$('#stay').addEventListener('click', closeSheet);
 	$('#later').addEventListener('click', () => { closeSheet(); show('home'); });

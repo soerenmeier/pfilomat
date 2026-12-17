@@ -71,6 +71,9 @@ button:disabled { cursor: default; }
 
 .screen { position: absolute; inset: 0; }
 [hidden] { display: none !important; }
+
+/* parts for one orientation only */
+.stage:not(.land) .turned, .stage.land .upright { display: none !important; }
 svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 /* comic lettering for numbers and headlines */
@@ -391,6 +394,9 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	gap: 24px;
 }
 
+.board.many { grid-template-columns: 1fr 420px; }
+.board.solo { grid-template-columns: 1fr; }
+
 .thrower {
 	border-radius: 36px;
 	background: var(--green) var(--dots);
@@ -668,7 +674,10 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 }
 
 /* above the burst */
-.won-body > :not(.won-stamp) { position: relative; }
+.won-main > :not(.won-stamp), .won-side > * { position: relative; }
+
+/* the groups only matter turned */
+.won-main, .won-side, .sheet-main, .sheet-actions { display: contents; }
 
 .won-face {
 	flex: none;
@@ -929,3 +938,122 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .rest-one .face { width: 52px; height: 52px; border-width: 3px; }
 .rest-one .face .gface { font-size: 26px; padding-top: 3px; }
 .rest-one b { font-size: 50px; padding-top: 6px; }
+
+/* ---------- Turned: the Surface in landscape, 1920 x 1228 ---------- */
+
+.stage.land { width: 1920px; height: 1228px; }
+
+/* home: the poster on the left, title, games and the open match on the right */
+.land .home-title {
+	position: absolute;
+	top: 120px;
+	left: 1080px;
+	width: 760px;
+	text-align: center;
+	font-family: "Bangers", sans-serif;
+	font-weight: 400;
+	font-size: 210px;
+	line-height: 1;
+	letter-spacing: .03em;
+	color: var(--yellow);
+	-webkit-text-stroke: 16px var(--ink);
+	paint-order: stroke fill;
+	text-shadow: 12px 12px 0 var(--ink);
+	transform: rotate(-4deg);
+}
+
+.land .circle { top: 470px; }
+.land .circle[data-mode="501"] { left: 1110px; }
+.land .circle[data-mode="301"] { left: 1500px; }
+.land .resume { top: 950px; left: 1460px; max-width: 860px; }
+
+/* players: five cards a row */
+.land .head { padding: 56px 80px 0; }
+.land .grid { grid-template-columns: repeat(5, 1fr); padding: 50px 88px 50px 80px; max-height: 850px; }
+.land .pick { height: 340px; }
+.land .pick-face { width: 190px; height: 190px; }
+.land .pick-face .gface { font-size: 100px; }
+.land .foot { bottom: 56px; left: 80px; right: 88px; }
+.land .cta { height: 140px; }
+
+/* order: rows in the middle, two columns from five players on */
+.land .order-list { width: 1300px; margin: 0 auto; padding-top: 40px; }
+.land .order-list:is(.n2, .n3) { gap: 30px; }
+.land .order-list:is(.n2, .n3) .row { height: 200px; }
+.land .order-list:is(.n2, .n3) .row-face { width: 150px; height: 150px; }
+.land .order-list:is(.n2, .n3) .row-no { font-size: 120px; }
+.land .order-list:is(.n2, .n3) .arrow { width: 116px; height: 116px; font-size: 60px; }
+.land .order-list.n4 .row { height: 180px; }
+.land .order-list:is(.n5, .n6, .n7, .n8) {
+	width: auto;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-auto-flow: column;
+	grid-template-rows: repeat(4, 150px);
+	gap: 24px 48px;
+	padding: 50px 88px 0 80px;
+}
+.land .order-list:is(.n5, .n6, .n7, .n8) .row { height: 150px; }
+
+/* game: the board on the left, the keypad on the right (placed by
+   renderPad, PAD.landscape) */
+.land .game-head { width: 880px; gap: 24px; }
+.land .game-title { font-size: 44px; white-space: nowrap; }
+.land .game-tag { font-size: 34px; padding: 6px 16px 2px; white-space: nowrap; }
+/* saved is the normal case: only the dot, the text when it matters */
+.land .game-head .sync:not(.pending):not(.offline):not(.refused) { font-size: 0; gap: 0; }
+
+.land .board,
+.land .board.many,
+.land .board.solo {
+	width: 800px;
+	right: auto;
+	height: 1038px;
+	grid-template-columns: 1fr;
+	grid-template-rows: 540px 1fr;
+}
+
+.land .board.many .thrower-rest { left: 270px; right: 0; top: 6px; height: 350px; font-size: 240px; padding-top: 34px; }
+.land .pad { border-top: 0; border-left: 6px solid var(--ink); }
+
+/* the next players as rows below the thrower */
+.land .next.solo { flex-direction: row; align-items: center; gap: 30px; padding: 50px 36px 20px; text-align: left; }
+.land .next.solo .next-label { position: absolute; top: 20px; left: 36px; border: 0; padding: 0; }
+.land .next.solo .face { margin: 0; width: 170px; height: 170px; }
+.land .next.solo .next-name { margin: 0; font-size: 56px; }
+.land .next.solo .next-rest { margin: 0 0 0 auto; font-size: 150px; }
+.land .waiting.n3 .next-rest { font-size: 84px; }
+.land .next .face { width: 90px; height: 90px; }
+.land .next-name { font-size: 40px; }
+.land .next-rest { font-size: 96px; }
+
+/* the bursts over the board, not over the keys */
+.land .burst { left: 440px; top: 380px; transform: translate(-50%, -50%) rotate(-8deg) scale(.85); animation-name: stamp-land; }
+
+@keyframes stamp-land {
+	0% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.4); opacity: 0; }
+	18% { transform: translate(-50%, -50%) rotate(-8deg) scale(.85); opacity: 1; }
+	80% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+/* leg won: the winner on the left, numbers and buttons on the right */
+.land .won-body { flex-direction: row; align-items: center; gap: 80px; padding: 60px 88px 60px 80px; }
+.land .won-body::before { left: 440px; top: 50%; transform: translate(-50%, -78%) rotate(-6deg); }
+.land .won-main { display: flex; flex-direction: column; align-items: center; width: 760px; flex: none; position: relative; }
+.land .won-side { display: flex; flex-direction: column; flex: 1; align-self: stretch; justify-content: center; gap: 0; }
+.land .won-stamp { top: 250px; margin-left: 130px; font-size: 100px; white-space: nowrap; }
+.land .won-title { margin-top: 80px; font-size: 88px; white-space: nowrap; }
+.land .facts { margin-top: 0; }
+.land .table { margin-top: 40px; }
+.land .won-actions { margin-top: 60px; }
+.land .won-body.many .won-face { width: 300px; height: 300px; }
+.land .won-body.many .won-stamp { top: 210px; }
+
+/* leaving: the scores and the buttons side by side */
+.land .sheet { width: 1640px; display: grid; grid-template-columns: 1fr 560px; gap: 0 60px; align-items: start; }
+.land .sheet-main { display: block; }
+.land .sheet-actions { display: flex; flex-direction: column; gap: 30px; }
+.land .sheet-actions .btn-row { grid-template-columns: 1fr; }
+.land .sheet .sub { margin-bottom: 24px; }
+.land .btn.end { width: 100%; }

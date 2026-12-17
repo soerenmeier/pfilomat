@@ -1,0 +1,183 @@
+/* the look of the Pfilomat can: label green and can yellow on poster
+   paper, like the app on the Surface. Red only for errors and deleting. */
+@font-face {
+	font-family: 'Archivo';
+	src: url('./assets/fonts/Archivo.ttf') format('truetype');
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+}
+
+:root {
+	--paper: #f4ecd6;
+	--paper-2: #ebe0c2;
+	--card: #fffaea;
+	--ink: #13301c;
+	--ink-2: #1d4529;
+	--ink-soft: rgba(19, 48, 28, 0.6);
+	--ink-faint: rgba(19, 48, 28, 0.3);
+	--line: rgba(19, 48, 28, 0.12);
+	--yellow: #f6c42a;
+	--yellow-soft: #fbe9a8;
+	--green-tint: #dde7c6;
+	--red: #e1452a;
+	--on-ink: #f4ecd6;
+	--on-ink-soft: rgba(244, 236, 214, 0.6);
+
+	--radius: 1.75rem;
+	--radius-small: 1rem;
+}
+
+*,
+*::after,
+*::before {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+	color: inherit;
+}
+
+html {
+	font-family: 'Archivo', 'Arial Narrow', sans-serif;
+	font-size: 16px;
+	font-weight: 500;
+	font-stretch: 100%;
+	line-height: 1.4;
+	color: var(--ink);
+	background-color: var(--paper);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 900;
+	line-height: 1.05;
+}
+
+h1 {
+	font-size: 2.2rem;
+}
+
+h2 {
+	font-size: 1.4rem;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	border: none;
+	background: none;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+input,
+select {
+	width: 100%;
+	padding: 0.7rem 1rem;
+	border-radius: var(--radius-small);
+	border: none;
+	box-shadow: inset 0 0 0 2px var(--line);
+	background-color: var(--card);
+	font-size: 1rem;
+	font-weight: 600;
+	outline: none;
+
+	&:focus {
+		box-shadow: inset 0 0 0 3px var(--ink);
+	}
+}
+
+select {
+	-webkit-appearance: none;
+	appearance: none;
+	padding-right: 2.6rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%2313301c'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.8rem center;
+	background-size: 1.4rem;
+	cursor: pointer;
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+}
+
+:focus-visible {
+	outline: 3px solid var(--yellow);
+	outline-offset: 2px;
+}
+
+.resp-content {
+	width: 100%;
+	max-width: 68rem;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 0 1rem;
+
+	@media (min-width: 48rem) {
+		padding: 0 2rem;
+	}
+}
+
+/* condensed numbers, like the lettering on the can */
+.n {
+	font-stretch: 62%;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+
+/* the small uppercase labels */
+.eyebrow {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+
+.card {
+	border-radius: var(--radius);
+	background-color: var(--card);
+	box-shadow: inset 0 0 0 3px var(--line);
+}
+
+.error {
+	padding: 0.6rem 0.9rem;
+	border-radius: var(--radius-small);
+	background-color: var(--red);
+	color: #fff;
+	font-weight: 600;
+}
+
+.muted {
+	color: var(--ink-soft);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

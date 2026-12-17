@@ -1,0 +1,346 @@
+<script module lang="ts">
+	import { devices } from '@/api/admin';
+
+	export async function loadProps() {
+		return { list: await devices() };
+	}
+</script>
+
+<script lang="ts">
+	import {
+		createDevice,
+		newDeviceCode,
+		removeDevice,
+		type Device,
+		type SetupCode,
+	} from '@/api/admin';
+	import { message } from '@/api/lib';
+	import AdminTabs from '@/components/AdminTabs.svelte';
+	import Button from '@/components/Button.svelte';
+	import { ago, formatDate, formatPlainDate, formatTime } from '@/lib/format';
+
+	const { list }: { list: Device[] } = $props();
+
+	// svelte-ignore state_referenced_locally
+	let all = $state<Device[]>(list);
+	let name = $state('');
+	let saving = $state(false);
+	let error = $state<string | null>(null);
+
+	/** the setup code just made, only shown this once */
+	let created = $state<SetupCode | null>(null);
+
+	/** the device asked to be removed, a second click removes it */
+	let confirming = $state<number | null>(null);
+	/** the device asked for a new code, a second click makes it */
+	let recoding = $state<number | null>(null);
+
+	async function create(e: SubmitEvent) {
+		e.preventDefault();
+		if (saving) return;
+		saving = true;
+		error = null;
+		try {
+			created = await createDevice(name);
+			all = [...all, created.device];
+			name = '';
+		} catch (e) {
+			error = message(e);
+		}
+		saving = false;
+	}
+
+	/** the device has to connect again with the new code */
+	async function newCode(d: Device) {
+		if (saving) return;
+		if (recoding !== d.id) {
+			recoding = d.id;
+			confirming = null;
+			return;
+		}
+		// a double click would make two codes, the first one shown is dead
+		saving = true;
+		error = null;
+		try {
+			created = await newDeviceCode(d.id);
+			const device = created.device;
+			all = all.map(o => (o.id === d.id ? device : o));
+		} catch (e) {
+			error = message(e);
+		}
+		recoding = null;
+		saving = false;
+	}
+
+	/** "123 456", easier to read out */
+	const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+	const until = (secs: number) =>
+		`${formatDate(secs * 1000)}, ${formatTime(secs * 1000)}`;
+
+	async function remove(d: Device) {
+		if (saving) return;
+		if (confirming !== d.id) {
+			confirming = d.id;
+			recoding = null;
+			return;
+		}
+		saving = true;
+		error = null;
+		try {
+			await removeDevice(d.id);
+			all = all.filter(o => o.id !== d.id);
+			if (created?.device.id === d.id) created = null;
+		} catch (e) {
+			error = message(e);
+		}
+		confirming = null;
+		saving = false;
+	}
+</script>
+
+<AdminTabs active="devices" />
+
+{#if created}
+	<section class="key" aria-live="polite">
+		<p class="eyebrow">Code für «{created.device.name}»</p>
+		<code class="n">{spaced(created.code)}</code>
+		<p class="key-text">
+			Diese 6 Ziffern in der Pfilomat-App auf dem Gerät eintippen. Der
+			Code gilt <b>einmal</b>
+			und bis {until(created.expiresAt)}; er wird nur jetzt gezeigt. Ist
+			er weg, beim Gerät «Neuer Code» wählen.
+		</p>
+		<div class="key-actions">
+			<button
+				type="button"
+				class="close"
+				onclick={() => (created = null)}
+			>
+				Fertig
+			</button>
+		</div>
+	</section>
+{/if}
+
+<form class="card add" onsubmit={create}>
+	<label>
+		<span class="eyebrow">Neues Gerät</span>
+		<input
+			bind:value={name}
+			maxlength="40"
+			placeholder="z. B. Surface beim Board"
+			required
+		/>
+	</label>
+	<Button type="submit" disabled={saving}>Anlegen</Button>
+</form>
+
+{#if error}
+	<p class="error" role="alert">{error}</p>
+{/if}
+
+<h2>
+	Geräte <span class="muted n">{all.length}</span>
+</h2>
+
+{#if all.length === 0}
+	<p class="card empty">
+		Noch keine Geräte. Ohne Gerät kommen keine Spiele an.
+	</p>
+{:else}
+	<ul class="devices">
+		{#each all as d (d.id)}
+			<li class="card device">
+				<div class="who">
+					<b>{d.name}</b>
+					<span class="muted">
+						Zuletzt verbunden: {ago(d.lastSeen)} · angelegt {formatPlainDate(
+							d.createdAt * 1000,
+						)}
+					</span>
+					{#if d.codeExpires !== null}
+						<span class="muted">
+							Code offen bis {until(d.codeExpires)}
+						</span>
+					{/if}
+				</div>
+				<div class="actions">
+					{#if recoding === d.id}
+						<Button
+							variant="danger"
+							size="small"
+							disabled={saving}
+							onclick={() => newCode(d)}
+						>
+							Neu verbinden?
+						</Button>
+						<Button
+							variant="outline"
+							size="small"
+							disabled={saving}
+							onclick={() => (recoding = null)}
+						>
+							Nein
+						</Button>
+					{:else if confirming === d.id}
+						<Button
+							variant="danger"
+							size="small"
+							disabled={saving}
+							onclick={() => remove(d)}
+						>
+							Wirklich entfernen?
+						</Button>
+						<Button
+							variant="outline"
+							size="small"
+							disabled={saving}
+							onclick={() => (confirming = null)}
+						>
+							Nein
+						</Button>
+					{:else}
+						<Button
+							variant="outline"
+							size="small"
+							title="Das Gerät muss sich mit dem neuen Code neu verbinden"
+							onclick={() => newCode(d)}
+						>
+							Neuer Code
+						</Button>
+						<Button
+							variant="outline"
+							size="small"
+							onclick={() => remove(d)}
+						>
+							Entfernen
+						</Button>
+					{/if}
+				</div>
+			</li>
+		{/each}
+	</ul>
+	<p class="muted hint">
+		Ein entferntes Gerät kann nichts mehr senden, seine Spiele bleiben. Ein
+		neuer Code trennt das Gerät, bis es den Code eintippt.
+	</p>
+{/if}
+
+<style lang="scss">
+	.key {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		margin-bottom: 1rem;
+		padding: 1.4rem 1.3rem;
+		border-radius: var(--radius);
+		background-color: var(--ink);
+		color: var(--on-ink);
+
+		.eyebrow {
+			color: var(--on-ink-soft);
+		}
+	}
+
+	code {
+		display: block;
+		padding: 0.8rem 1rem;
+		border-radius: var(--radius-small);
+		background-color: var(--ink-2);
+		color: var(--yellow);
+		font-size: 3.4rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-align: center;
+		user-select: all;
+	}
+
+	.key-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.close {
+		padding: 0.6rem 1.2rem;
+		border-radius: 999px;
+		box-shadow: inset 0 0 0 2px rgba(244, 236, 214, 0.35);
+		font-weight: 800;
+	}
+
+	.key-text {
+		font-size: 0.9rem;
+
+		b {
+			color: var(--yellow);
+		}
+	}
+
+	.add {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.8rem;
+		margin-bottom: 1.4rem;
+		padding: 1.2rem 1.3rem;
+
+		label {
+			flex: 1 1 14rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.35rem;
+		}
+	}
+
+	.error {
+		margin-bottom: 1rem;
+	}
+
+	h2 {
+		margin-bottom: 0.8rem;
+	}
+
+	.empty {
+		padding: 1.2rem 1.4rem;
+	}
+
+	.devices {
+		list-style: none;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+
+	.device {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+		padding: 1rem 1.2rem;
+	}
+
+	.who {
+		flex: 1 1 14rem;
+		display: flex;
+		flex-direction: column;
+
+		b {
+			font-size: 1.1rem;
+			font-weight: 800;
+		}
+
+		span {
+			font-size: 0.85rem;
+		}
+	}
+
+	.actions {
+		display: flex;
+		gap: 0.4rem;
+	}
+
+	.hint {
+		margin-top: 0.8rem;
+		font-size: 0.85rem;
+	}
+</style>

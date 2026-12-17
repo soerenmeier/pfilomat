@@ -4,7 +4,8 @@ The Pfilomat app at the board, native with [gpui](https://crates.io/crates/gpui)
 0.3 (the fork with Wayland touch, see `[patch.crates-io]` in the workspace
 `Cargo.toml`). It is `app/` (the web version, the reference for the design and
 the behaviour) rebuilt for the Surface Go 2 under Iron OS: one fullscreen
-portrait window, the 1280 x 1920 design scaled to the window.
+portrait window, the 1280 x 1868 design (the Surface below gliss' bar)
+scaled to the window.
 
 A match is kept as its settings, the players and every input with its time;
 everything shown is replayed with `pfilomat-core` like the server does. After
@@ -38,7 +39,7 @@ hardware keyboard; Ctrl+V pastes.
 PFILOMAT_DEVICE_KEY=... cargo run -p pfilomat-device
 ```
 
-needs a Wayland compositor; a debug build opens a 1280 x 1920 window, the
+needs a Wayland compositor; a debug build opens a 1280 x 1868 window, the
 design is fitted into whatever size it gets. `cargo test -p pfilomat-device`
 tests the match logic and the stamps.
 

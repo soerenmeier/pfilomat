@@ -16,7 +16,7 @@ impl Device {
 			div()
 				.id(("mode", mode as usize))
 				.absolute()
-				.top(u(1283.))
+				.top(u(1257.))
 				.left(u(left))
 				.size(u(312.))
 				.rounded_full()
@@ -109,7 +109,7 @@ impl Device {
 		Some(
 			div()
 				.absolute()
-				.top(u(1720.))
+				.top(u(1668.))
 				.left_0()
 				.right_0()
 				.flex()

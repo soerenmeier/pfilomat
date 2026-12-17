@@ -23,6 +23,7 @@ use gpui::{
 
 use crate::app::Device;
 use crate::net::Net;
+use crate::theme::{DESIGN_HEIGHT, DESIGN_WIDTH};
 
 /// Waits up to 30 s for the compositor's socket: at boot the service can
 /// start before the compositor listens, gpui then panics.
@@ -59,7 +60,7 @@ fn main() {
 				window_bounds: cfg!(debug_assertions).then(|| {
 					WindowBounds::Windowed(Bounds {
 						origin: point(px(0.), px(0.)),
-						size: size(px(1280.), px(1920.)),
+						size: size(px(DESIGN_WIDTH), px(DESIGN_HEIGHT)),
 					})
 				}),
 				..Default::default()

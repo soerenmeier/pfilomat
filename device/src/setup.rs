@@ -21,7 +21,7 @@ impl Device {
 		let mut grid = div()
 			.id("grid")
 			.overflow_y_scroll()
-			.max_h(u(1450.))
+			.max_h(u(1398.))
 			.pt(u(110.))
 			.px(u(80.))
 			.pb(u(40.))

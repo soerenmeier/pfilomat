@@ -1,0 +1,16 @@
+[package]
+name = "pfilomat-device"
+version = "0.1.0"
+edition = "2024"
+# gpui 0.3 tracks the newest stable rust
+rust-version = "1.100"
+description = "The Pfilomat app at the board, native with gpui"
+
+[dependencies]
+pfilomat-core = { path = "../core" }
+gpui = { version = "0.3", default-features = false, features = ["wayland"] }
+gpui_platform = { version = "0.3", default-features = false, features = ["wayland", "image"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ureq = { version = "3", features = ["json"] }
+uuid = { version = "1", features = ["v4"] }

@@ -160,16 +160,15 @@ impl Tokens {
 		let mut conn = self.db.conn();
 		let tx = conn.transaction()?;
 		// only a real change goes into the log
-		let name: String = tx
+		let name: Option<String> = tx
 			.query_row(
 				"UPDATE api_tokens SET read_stats = ?1 \
 				 WHERE id = ?2 AND read_stats != ?1 RETURNING name",
 				params![read_stats, id],
 				|r| r.get(0),
 			)
-			.optional()?
-			.unwrap_or_default();
-		if !name.is_empty() {
+			.optional()?;
+		if let Some(name) = name {
 			let action = if read_stats { "on" } else { "off" };
 			log(&tx, id, &name, action, by)?;
 		}
@@ -397,6 +396,10 @@ mod tests {
 		assert!(!tokens.by_token(&old).unwrap().read_stats);
 		tokens.remove(a.id, &BY).unwrap();
 		assert!(tokens.by_token(&old).is_err());
+		assert!(matches!(
+			tokens.set_rights(a.id, true, &BY),
+			Err(Error::NotFound)
+		));
 		assert!(matches!(tokens.remove(a.id, &BY), Err(Error::NotFound)));
 
 		// the log stays, newest first

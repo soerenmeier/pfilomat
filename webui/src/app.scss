@@ -216,3 +216,91 @@ select {
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
 }
+
+/* the admin lists (devices, API tokens): a card shown once with a secret,
+   the add form and the rows */
+.once {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.8rem;
+	margin-bottom: 1rem;
+	padding: 1.4rem 1.3rem;
+	border-radius: var(--radius);
+	border: var(--outline);
+	box-shadow: var(--shadow);
+	background: var(--dots), var(--green);
+	color: var(--on-green);
+	font-size: 0.9rem;
+
+	.eyebrow {
+		color: var(--on-green-soft);
+	}
+
+	b {
+		color: var(--yellow);
+	}
+
+	code {
+		align-self: stretch;
+		padding: 0.8rem 1rem;
+		border-radius: var(--radius-small);
+		background-color: var(--ink);
+		color: var(--yellow);
+		word-break: break-all;
+		user-select: all;
+	}
+
+	button {
+		padding: 0.6rem 1.2rem;
+		border-radius: 999px;
+		box-shadow: inset 0 0 0 2px var(--on-green-soft);
+		font-weight: 800;
+	}
+}
+
+.add-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.8rem;
+	margin-bottom: 1.4rem;
+	padding: 1.2rem 1.3rem;
+
+	label {
+		flex: 1 1 14rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+}
+
+.rows {
+	list-style: none;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.6rem;
+
+	> li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+		padding: 1rem 1.2rem;
+	}
+
+	.who {
+		flex: 1 1 14rem;
+		display: flex;
+		flex-direction: column;
+
+		b {
+			font-size: 1.1rem;
+			font-weight: 800;
+		}
+
+		span {
+			font-size: 0.85rem;
+		}
+	}
+}

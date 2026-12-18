@@ -237,10 +237,11 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 /* the place in the order */
 .pick-no {
 	position: absolute;
-	top: -26px;
-	right: -22px;
-	width: 96px;
-	height: 96px;
+	/* inside the corner: the grid scrolls and would cut off what sticks out */
+	top: 12px;
+	right: 12px;
+	width: 84px;
+	height: 84px;
 	border-radius: 50%;
 	background: var(--red);
 	color: var(--card);
@@ -250,7 +251,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	place-items: center;
 	padding-top: 8px;
 	font-family: "Luckiest Guy", sans-serif;
-	font-size: 56px;
+	font-size: 48px;
 	transform: rotate(8deg);
 }
 

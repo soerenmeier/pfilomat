@@ -106,12 +106,13 @@ impl Device {
 							.truncate(),
 					)
 					.children(place.map(|i| {
-						// the place in the order as a sticker on the corner
+						// the place in the order as a sticker in the corner,
+						// inside: the grid scrolls and would cut it off
 						div()
 							.absolute()
-							.top(u(-26.))
-							.right(u(-22.))
-							.size(u(96.))
+							.top(u(12.))
+							.right(u(12.))
+							.size(u(84.))
 							.rounded_full()
 							.bg(rgb(RED))
 							.text_color(rgb(CARD))
@@ -121,7 +122,7 @@ impl Device {
 							.flex()
 							.items_center()
 							.justify_center()
-							.child(num((i + 1).to_string(), 56.))
+							.child(num((i + 1).to_string(), 48.))
 					})),
 			);
 		}

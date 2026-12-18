@@ -84,35 +84,64 @@ impl Device {
 		for p in &self.people {
 			let place = self.order.iter().position(|o| *o == p.id);
 			let id = p.id.clone();
+			// the sticker is beside the card, not in it: gpui draws a
+			// border over the children
 			grid = grid.child(
-				card(player_element(&p.id))
-					.bg(rgb(if place.is_some() { YELLOW } else { CARD }))
-					.border(u(5.))
-					.border_color(rgb(INK))
-					.shadow(vec![hard(8.)])
-					.active(|s| s.shadow(vec![hard(3.)]))
+				div()
+					.id(player_element(&p.id))
+					.group("pick")
+					.relative()
+					.w_full()
+					.h(u(card_h))
 					.on_click(cx.listener(
 						move |this, _: &ClickEvent, _, cx| {
 							this.toggle_player(id.clone(), cx)
 						},
 					))
-					.when(place.is_some(), |d| {
-						d.child(yellow.view().absolute().top_0().left_0())
-					})
-					.child(face(p.image.as_ref(), &p.name, face_size, 5.))
 					.child(
-						text(p.name.clone(), 46., 900.)
-							.max_w(u(card_w * 0.9))
-							.truncate(),
+						div()
+							.id("card")
+							.relative()
+							.size_full()
+							.rounded(u(34.))
+							.flex()
+							.flex_col()
+							.items_center()
+							.justify_center()
+							.gap(u(22.))
+							.bg(rgb(if place.is_some() {
+								YELLOW
+							} else {
+								CARD
+							}))
+							.border(u(5.))
+							.border_color(rgb(INK))
+							.shadow(vec![hard(8.)])
+							.group_active("pick", |s| s.shadow(vec![hard(3.)]))
+							.when(place.is_some(), |d| {
+								d.child(
+									yellow.view().absolute().top_0().left_0(),
+								)
+							})
+							.child(face(
+								p.image.as_ref(),
+								&p.name,
+								face_size,
+								5.,
+							))
+							.child(
+								text(p.name.clone(), 46., 900.)
+									.max_w(u(card_w * 0.9))
+									.truncate(),
+							),
 					)
 					.children(place.map(|i| {
-						// the place in the order as a sticker in the corner,
-						// inside: the grid scrolls and would cut it off
+						// the place in the order as a sticker on the corner
 						div()
 							.absolute()
-							.top(u(12.))
-							.right(u(12.))
-							.size(u(84.))
+							.top(u(-26.))
+							.right(u(-22.))
+							.size(u(96.))
 							.rounded_full()
 							.bg(rgb(RED))
 							.text_color(rgb(CARD))
@@ -122,7 +151,7 @@ impl Device {
 							.flex()
 							.items_center()
 							.justify_center()
-							.child(num((i + 1).to_string(), 48.))
+							.child(num((i + 1).to_string(), 56.))
 					})),
 			);
 		}

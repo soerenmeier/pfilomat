@@ -99,16 +99,7 @@ impl Device {
 						},
 					))
 					.child(
-						div()
-							.id("card")
-							.relative()
-							.size_full()
-							.rounded(u(34.))
-							.flex()
-							.flex_col()
-							.items_center()
-							.justify_center()
-							.gap(u(22.))
+						card("card".into())
 							.bg(rgb(if place.is_some() {
 								YELLOW
 							} else {

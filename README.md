@@ -41,9 +41,10 @@ but is left out of the stats and lists. Guests have no login, only a name.
 
 Other programs, like the office display, read Pfilomat with an API token.
 An admin makes one under Admin → Devices → API tokens and sees it once; only
-its hash is stored. Each right is a switch; "Read stats" lets the token read
-what a logged in user reads (players, matches, without the archived ones)
-and the winner of the week:
+its hash is stored. A token only reads, its kind says what: "Winner of the
+week" only `/api/stats/week`, "All stats" also what a logged in user reads
+(players, matches, without the archived ones). A token switched off reads
+nothing.
 
 ```sh
 curl -H "Authorization: Bearer <token>" https://pfil.omat.li/api/stats/week
@@ -55,6 +56,10 @@ matches the server received since Monday 00:00 in Zurich, the player who
 won the most of them (a match goes to the most legs, nobody on a tie), a tie
 broken by the better 3 dart average over the week. Guests count too, shown
 with their name.
+
+Every change to a token (made, kind, on or off, removed) is logged with
+the admin and the ip, and never deleted. The webui doesn't show the log,
+an admin reads it with `GET /api/admin/tokens/log`.
 
 ## Running
 

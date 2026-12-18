@@ -78,12 +78,22 @@ export async function removeDevice(id: number): Promise<void> {
 	await del(`admin/devices/${id}`);
 }
 
+/** what a token reads: only the winner of the week, or what a logged in
+ * user reads */
+export type TokenKind = 'week' | 'stats';
+
+export const TOKEN_KINDS: { value: TokenKind; label: string }[] = [
+	{ value: 'week', label: 'Winner of the week' },
+	{ value: 'stats', label: 'All stats' },
+];
+
 /** a token another program reads Pfilomat with (the office display) */
 export type ApiToken = {
 	id: number;
 	name: string;
-	/** may read players, matches and the week */
-	readStats: boolean;
+	kind: TokenKind;
+	/** off: the token reads nothing */
+	active: boolean;
 	/** seconds, when the token was made */
 	createdAt: number;
 	/** seconds, null if it was never used */
@@ -102,16 +112,18 @@ export async function apiTokens(): Promise<ApiToken[]> {
 
 export async function createApiToken(
 	name: string,
-	readStats: boolean,
+	kind: TokenKind,
 ): Promise<MadeToken> {
-	return await post('admin/tokens', { name, readStats });
+	return await post('admin/tokens', { name, kind });
 }
 
-export async function setApiTokenRights(
+/** the kind and the switch, the server logs what changed */
+export async function changeApiToken(
 	id: number,
-	readStats: boolean,
+	kind: TokenKind,
+	active: boolean,
 ): Promise<ApiToken> {
-	return await post(`admin/tokens/${id}`, { readStats });
+	return await post(`admin/tokens/${id}`, { kind, active });
 }
 
 export async function removeApiToken(id: number): Promise<void> {

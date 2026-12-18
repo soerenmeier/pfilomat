@@ -25,8 +25,10 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   login), `DeviceAuth` (the `device-key` header: read players and add
   guests, write and delete only the device's own matches), `Authed` (a
   logged in user), `Admin`, `Reader` (user or device), `StatsReader` (a
-  user or an API token with the "Read stats" right: the read endpoints and
-  `/api/stats/week`). Archived matches never reach non-admins.
+  user or an API token of the kind "All stats": the read endpoints),
+  `WeekReader` (a user or any API token: `/api/stats/week`). Changes to
+  API tokens go into the never deleted `api_token_log`. Archived matches
+  never reach non-admins.
 - Secrets at rest are hashes (`db::sha256_hex` for session tokens, device
   keys and setup codes, bcrypt for passwords). Limits of wrong passwords
   and codes are in `limit.rs`; the server trusts `X-Real-IP` only from a

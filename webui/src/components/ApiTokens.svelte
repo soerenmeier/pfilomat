@@ -1,10 +1,12 @@
 <script lang="ts">
 	import {
 		createApiToken,
+		changeApiToken,
 		removeApiToken,
-		setApiTokenRights,
+		TOKEN_KINDS,
 		type ApiToken,
 		type MadeToken,
+		type TokenKind,
 	} from '@/api/admin';
 	import { message } from '@/api/lib';
 	import { ago } from '@/lib/format';
@@ -16,6 +18,7 @@
 	// svelte-ignore state_referenced_locally
 	let all = $state<ApiToken[]>(list);
 	let name = $state('');
+	let kind = $state<TokenKind>('week');
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	/** the token just made, only shown this once */
@@ -53,14 +56,15 @@
 			});
 	}
 
-	function setRights(t: ApiToken, on: boolean) {
+	function change(t: ApiToken, kind: TokenKind, active: boolean) {
 		run(async () => {
-			// back on a failure, so the switch shows what the server has
-			t.readStats = on;
+			// back on a failure, so the row shows what the server has
+			const before = { kind: t.kind, active: t.active };
+			Object.assign(t, { kind, active });
 			try {
-				put(await setApiTokenRights(t.id, on));
+				put(await changeApiToken(t.id, kind, active));
 			} catch (e) {
-				t.readStats = !on;
+				Object.assign(t, before);
 				throw e;
 			}
 		});
@@ -69,7 +73,7 @@
 	function create(e: SubmitEvent) {
 		e.preventDefault();
 		run(async () => {
-			made = await createApiToken(name, true);
+			made = await createApiToken(name, kind);
 			put(made.apiToken);
 			name = '';
 		});
@@ -81,10 +85,10 @@
 		API tokens <span class="muted n">{all.length}</span>
 	</h2>
 	<p class="muted intro">
-		Other programs read Pfilomat with a token, like the office display. With
-		“Read stats” a token reads the players, the matches and the winner of
-		the week from <code>/api/stats/week</code>
-		in the header
+		Other programs read Pfilomat with a token, like the office display. It
+		only reads, never changes anything: “Winner of the week” reads only
+		<code>/api/stats/week</code>
+		and “All stats” also the players and the matches. The token goes in the header
 		<code>Authorization: Bearer</code>
 	</p>
 
@@ -108,6 +112,14 @@
 				required
 			/>
 		</label>
+		<label class="kind">
+			<span class="eyebrow">Reads</span>
+			<select bind:value={kind}>
+				{#each TOKEN_KINDS as k (k.value)}
+					<option value={k.value}>{k.label}</option>
+				{/each}
+			</select>
+		</label>
 		<Button type="submit" disabled={busy}>Add</Button>
 	</form>
 
@@ -122,11 +134,20 @@
 					<b>{t.name}</b>
 					<span class="muted">Last used: {ago(t.lastSeen)}</span>
 				</div>
-				<Switch
-					bind:checked={() => t.readStats, on => setRights(t, on)}
+				<select
+					aria-label="What {t.name} reads"
+					bind:value={() => t.kind, k => change(t, k, t.active)}
 					disabled={busy}
 				>
-					Read stats
+					{#each TOKEN_KINDS as k (k.value)}
+						<option value={k.value}>{k.label}</option>
+					{/each}
+				</select>
+				<Switch
+					bind:checked={() => t.active, on => change(t, t.kind, on)}
+					disabled={busy}
+				>
+					Active
 				</Switch>
 				<Button
 					variant={asking === t.id ? 'danger' : 'outline'}
@@ -159,5 +180,13 @@
 
 	.error {
 		margin-bottom: 1rem;
+	}
+
+	.add-form .kind {
+		flex: 0 1 14rem;
+	}
+
+	.rows select {
+		width: auto;
 	}
 </style>

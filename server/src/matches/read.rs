@@ -5,7 +5,7 @@ use jiff::tz::TimeZone;
 use jiff::{Timestamp, ToSpan as _};
 
 use super::*;
-use crate::tokens::StatsReader;
+use crate::tokens::{StatsReader, WeekReader};
 
 /// Names and portraits of everyone who played
 struct Names {
@@ -472,7 +472,7 @@ struct Week {
 /// The winner of the week, `{"week": null}` without one
 async fn week(
 	State(state): State<AppState>,
-	_reader: StatsReader,
+	_reader: WeekReader,
 ) -> Result<Json<Week>> {
 	let since = week_start(Timestamp::now())?;
 	Ok(Json(Week {

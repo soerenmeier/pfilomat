@@ -26,7 +26,8 @@ What Pfilomat is and how to run it is in `README.md`, the native app in
   guests, write and delete only the device's own matches), `Authed` (a
   logged in user), `Admin`, `Reader` (user or device), `StatsReader` (a
   user or an API token with the "Read stats" right: the read endpoints and
-  `/api/stats/week`). Archived matches never reach non-admins.
+  `/api/stats/week`). Archived matches never reach non-admins. Changes to
+  API tokens go into `api_token_log`, which nothing deletes.
 - Secrets at rest are hashes (`db::sha256_hex` for session tokens, device
   keys and setup codes, bcrypt for passwords). Limits of wrong passwords
   and codes are in `limit.rs`; the server trusts `X-Real-IP` only from a

@@ -24,6 +24,8 @@ pub enum Error {
 	Forbidden,
 	#[error("The device isn't connected")]
 	InvalidDeviceKey,
+	#[error("The API token is wrong")]
+	InvalidApiToken,
 	#[error("Not found")]
 	NotFound,
 	/// the detail says what is wrong, for the user
@@ -40,7 +42,8 @@ impl Error {
 			Self::LoginIncorrect
 			| Self::MissingSessionToken
 			| Self::InvalidSessionToken
-			| Self::InvalidDeviceKey => StatusCode::UNAUTHORIZED,
+			| Self::InvalidDeviceKey
+			| Self::InvalidApiToken => StatusCode::UNAUTHORIZED,
 			Self::Forbidden => StatusCode::FORBIDDEN,
 			Self::NotFound => StatusCode::NOT_FOUND,
 			Self::Invalid(_) => StatusCode::BAD_REQUEST,

@@ -37,6 +37,25 @@ be deleted until a leg was won; after that an admin can
 archive it on the website (`POST /api/admin/matches/{id}/archive`): it stays
 but is left out of the stats and lists. Guests have no login, only a name.
 
+## API tokens
+
+Other programs, like the office display, read Pfilomat with an API token.
+An admin makes one under Admin → Devices → API tokens and sees it once; only
+its hash is stored. Each right is a switch; "Read stats" lets the token read
+what a logged in user reads (players, matches, without the archived ones)
+and the winner of the week:
+
+```sh
+curl -H "Authorization: Bearer <token>" https://pfil.omat.li/api/stats/week
+```
+
+`{"week":{"name":"Sandro","wins":4,"matches":7,"average":52.3}}`, or
+`{"week":null}` without a won match this week: the ended, not archived
+matches the server received since Monday 00:00 in Zurich, the player who
+won the most of them (a match goes to the most legs, nobody on a tie), a tie
+broken by the better 3 dart average over the week. Guests count too, shown
+with their name.
+
 ## Running
 
 The server listens on `127.0.0.1:8080` by default and belongs behind a

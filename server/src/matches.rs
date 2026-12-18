@@ -32,7 +32,7 @@ use crate::error::{Error, Result};
 mod read;
 
 use crate::users::{
-	Admin, Authed, CheckedUser, NewUser, Users, check_name, insert_user,
+	Admin, CheckedUser, NewUser, Users, check_name, insert_user,
 };
 
 pub const SCHEMA: &str = "
@@ -555,15 +555,26 @@ impl Matches {
 
 	/// Every match with its players and inputs, oldest first
 	fn load(&self, only: Option<&str>) -> Result<Vec<Stored>> {
+		self.load_where(only, None)
+	}
+
+	/// Like `load`, only `only` and the matches received since `since`
+	/// (seconds), so a poll of the week doesn't read the whole history
+	fn load_where(
+		&self,
+		only: Option<&str>,
+		since: Option<i64>,
+	) -> Result<Vec<Stored>> {
 		let conn = self.db.conn();
 		let mut matches: Vec<Stored> = {
 			let mut stmt = conn.prepare(
 				"SELECT id, game, start, double_out, started_at, \
 				 received_at, archived FROM matches \
-				 WHERE ?1 IS NULL OR id = ?1 \
+				 WHERE (?1 IS NULL OR id = ?1) \
+				 AND (?2 IS NULL OR received_at >= ?2) \
 				 ORDER BY received_at, started_at",
 			)?;
-			stmt.query_map([only], |r| {
+			stmt.query_map(params![only, since], |r| {
 				let game: String = r.get(1)?;
 				Ok(Stored {
 					id: r.get(0)?,
@@ -590,9 +601,11 @@ impl Matches {
 
 		let mut stmt = conn.prepare(
 			"SELECT match_id, user_id, guest_id FROM match_players \
-			 WHERE ?1 IS NULL OR match_id = ?1 ORDER BY match_id, position",
+			 WHERE (?1 IS NULL OR match_id = ?1) AND (?2 IS NULL OR \
+			 match_id IN (SELECT id FROM matches WHERE received_at >= ?2)) \
+			 ORDER BY match_id, position",
 		)?;
-		let rows = stmt.query_map([only], |r| {
+		let rows = stmt.query_map(params![only, since], |r| {
 			let user: Option<i64> = r.get(1)?;
 			let guest: Option<String> = r.get(2)?;
 			Ok((
@@ -612,10 +625,11 @@ impl Matches {
 
 		let mut stmt = conn.prepare(
 			"SELECT match_id, kind, segment, mult, at, received_at \
-			 FROM inputs WHERE ?1 IS NULL OR match_id = ?1 \
+			 FROM inputs WHERE (?1 IS NULL OR match_id = ?1) AND (?2 IS NULL \
+			 OR match_id IN (SELECT id FROM matches WHERE received_at >= ?2)) \
 			 ORDER BY match_id, seq",
 		)?;
-		let rows = stmt.query_map([only], |r| {
+		let rows = stmt.query_map(params![only, since], |r| {
 			Ok((r.get::<_, String>(0)?, input_row(r, 1)?))
 		})?;
 		for row in rows {
@@ -945,6 +959,66 @@ mod tests {
 			"inputs":[{inputs}]}}"#
 		))
 		.unwrap()
+	}
+
+	/// A 101 single-out match of Sören and Gast 1, `inputs` as darts
+	fn short_match(darts: &[(u8, u8)]) -> SyncMatch {
+		let mut inputs: Vec<String> = darts
+			.iter()
+			.enumerate()
+			.map(|(i, (segment, mult))| {
+				format!(
+					r#"{{"kind":"dart","segment":{segment},"mult":{mult},"at":{i}}}"#
+				)
+			})
+			.collect();
+		inputs.push(r#"{"kind":"end","at":99}"#.into());
+		serde_json::from_str(&format!(
+			r#"{{"settings":{{"start":101,"doubleOut":false}},
+			"startedAt":1000,
+			"players":[{{"user":1}},{{"guest":{{"id":"g-1","name":"Gast 1"}}}}],
+			"inputs":[{}]}}"#,
+			inputs.join(",")
+		))
+		.unwrap()
+	}
+
+	#[test]
+	fn week_winner() {
+		let (db, matches, device) = setup();
+		let users = Users::new(db.clone());
+		// Sören checks 101 in three darts
+		let soeren = [(20, 3), (13, 3), (2, 1)];
+		// Sören misses, Gast 1 checks
+		let guest = [(0, 1), (0, 1), (0, 1), (20, 3), (13, 3), (2, 1)];
+		matches.sync(device, "m-1", &short_match(&soeren)).unwrap();
+		matches.sync(device, "m-2", &short_match(&guest)).unwrap();
+		matches.sync(device, "m-3", &short_match(&soeren)).unwrap();
+		// not ended: doesn't count
+		let mut open = short_match(&[(20, 1)]);
+		open.inputs.pop();
+		matches.sync(device, "m-4", &open).unwrap();
+
+		let w = matches.week_winner(&users, 0).unwrap().unwrap();
+		assert_eq!(w.name, "Sören");
+		assert_eq!((w.wins, w.matches), (2, 3));
+		// 202 points in 9 darts
+		assert_eq!(w.average, 67.3);
+
+		// a tie on wins: the better average wins
+		matches.sync(device, "m-5", &short_match(&guest)).unwrap();
+		let w = matches.week_winner(&users, 0).unwrap().unwrap();
+		assert_eq!((w.name.as_str(), w.wins), ("Gast 1", 2));
+
+		// archived matches and those before the week don't count
+		db.conn()
+			.execute("UPDATE matches SET archived = 1 WHERE id = 'm-5'", [])
+			.unwrap();
+		assert_eq!(
+			matches.week_winner(&users, 0).unwrap().unwrap().name,
+			"Sören"
+		);
+		assert_eq!(matches.week_winner(&users, now() + 10).unwrap(), None);
 	}
 
 	#[test]

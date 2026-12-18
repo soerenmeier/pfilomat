@@ -4,6 +4,7 @@ mod error;
 mod headers;
 mod limit;
 mod matches;
+mod tokens;
 mod users;
 mod webui;
 
@@ -25,6 +26,7 @@ use crate::db::Db;
 use crate::devices::Devices;
 use crate::headers::Headers;
 use crate::matches::Matches;
+use crate::tokens::Tokens;
 use crate::users::Users;
 use crate::webui::Webui;
 
@@ -100,6 +102,7 @@ fn default_app_dir() -> String {
 pub struct AppState {
 	devices: Devices,
 	matches: Matches,
+	tokens: Tokens,
 	users: Users,
 	webui: Webui,
 }
@@ -113,6 +116,12 @@ impl FromRef<AppState> for Devices {
 impl FromRef<AppState> for Matches {
 	fn from_ref(state: &AppState) -> Self {
 		state.matches.clone()
+	}
+}
+
+impl FromRef<AppState> for Tokens {
+	fn from_ref(state: &AppState) -> Self {
+		state.tokens.clone()
 	}
 }
 
@@ -134,6 +143,7 @@ fn create_app(state: AppState, headers: Headers, enable_cors: bool) -> Router {
 		.merge(users::routes())
 		.merge(devices::routes())
 		.merge(matches::routes())
+		.merge(tokens::routes())
 		// the requests are small, big bodies only cost memory
 		.layer(DefaultBodyLimit::max(64 * 1024));
 
@@ -160,6 +170,7 @@ fn create_app(state: AppState, headers: Headers, enable_cors: bool) -> Router {
 				])
 				.allow_headers([
 					header::CONTENT_TYPE,
+					header::AUTHORIZATION,
 					"session-token".parse().unwrap(),
 					"device-key".parse().unwrap(),
 				]),
@@ -181,8 +192,15 @@ async fn main() {
 		.with_env_filter(args.tracing)
 		.init();
 
-	let db =
-		Db::open(&args.db, &[users::SCHEMA, devices::SCHEMA, matches::SCHEMA]);
+	let db = Db::open(
+		&args.db,
+		&[
+			users::SCHEMA,
+			devices::SCHEMA,
+			matches::SCHEMA,
+			tokens::SCHEMA,
+		],
+	);
 	let users = Users::new(db.clone());
 
 	if let Some(Cmd::AddUser {
@@ -206,7 +224,8 @@ async fn main() {
 
 	let state = AppState {
 		devices: Devices::new(db.clone()),
-		matches: Matches::new(db),
+		matches: Matches::new(db.clone()),
+		tokens: Tokens::new(db),
 		users,
 		webui: Webui::new(&args.dist_dir, &args.app_dir),
 	};

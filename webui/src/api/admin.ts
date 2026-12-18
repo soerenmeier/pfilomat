@@ -78,6 +78,46 @@ export async function removeDevice(id: number): Promise<void> {
 	await del(`admin/devices/${id}`);
 }
 
+/** a token another program reads Pfilomat with (the office display) */
+export type ApiToken = {
+	id: number;
+	name: string;
+	/** may read players, matches and the week */
+	readStats: boolean;
+	/** seconds, when the token was made */
+	createdAt: number;
+	/** seconds, null if it was never used */
+	lastSeen: number | null;
+};
+
+/** the token itself is only returned when it is made */
+export type MadeToken = {
+	apiToken: ApiToken;
+	token: string;
+};
+
+export async function apiTokens(): Promise<ApiToken[]> {
+	return await get('admin/tokens');
+}
+
+export async function createApiToken(
+	name: string,
+	readStats: boolean,
+): Promise<MadeToken> {
+	return await post('admin/tokens', { name, readStats });
+}
+
+export async function setApiTokenRights(
+	id: number,
+	readStats: boolean,
+): Promise<ApiToken> {
+	return await post(`admin/tokens/${id}`, { readStats });
+}
+
+export async function removeApiToken(id: number): Promise<void> {
+	await del(`admin/tokens/${id}`);
+}
+
 /** left out of the stats and lists, or taken back */
 export async function archiveMatch(
 	id: string,

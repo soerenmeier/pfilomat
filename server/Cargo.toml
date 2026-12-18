@@ -30,3 +30,4 @@ rand = "0.9"
 bcrypt = "0.19"
 sha2 = "0.10"
 imagesize = "0.15"
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }

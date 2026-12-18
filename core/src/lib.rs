@@ -233,6 +233,22 @@ impl Game {
 			.filter(|l| l.winner == Some(player))
 			.count()
 	}
+
+	/// Whom an ended match goes to: the most legs, nobody on a tie (like
+	/// `winner` in the webui)
+	pub fn winner(&self) -> Option<usize> {
+		if !self.ended {
+			return None;
+		}
+		let legs: Vec<usize> =
+			(0..self.players).map(|i| self.legs_won(i)).collect();
+		let most = *legs.iter().max()?;
+		let mut lead = legs.iter().enumerate().filter(|(_, l)| **l == most);
+		match (lead.next(), lead.next()) {
+			(Some((i, _)), None) if most > 0 => Some(i),
+			_ => None,
+		}
+	}
 }
 
 /// Plays the inputs of a match again
@@ -359,6 +375,20 @@ mod tests {
 		assert_eq!(leg.visits[1].player, 1);
 		assert_eq!(leg.rests(&S501, 2), vec![321, 500]);
 		assert_eq!(leg.turn(2), Some(1));
+	}
+
+	#[test]
+	fn winner_of_a_match() {
+		let s101 = Settings::x01(101, false);
+		let out = [d(20, 3), d(13, 3), d(2, 1)];
+		// open: nobody yet
+		let g = replay(s101, 2, &out).unwrap();
+		assert_eq!(g.winner(), None);
+		let mut inputs = out.to_vec();
+		inputs.push(Input::End);
+		assert_eq!(replay(s101, 2, &inputs).unwrap().winner(), Some(0));
+		// ended without a leg: nobody
+		assert_eq!(replay(s101, 2, &[Input::End]).unwrap().winner(), None);
 	}
 
 	#[test]

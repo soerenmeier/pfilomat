@@ -1,8 +1,9 @@
 <script module lang="ts">
-	import { devices } from '@/api/admin';
+	import { apiTokens, devices } from '@/api/admin';
 
 	export async function loadProps() {
-		return { list: await devices() };
+		const [list, tokens] = await Promise.all([devices(), apiTokens()]);
+		return { list, tokens };
 	}
 </script>
 
@@ -11,15 +12,17 @@
 		createDevice,
 		newDeviceCode,
 		removeDevice,
+		type ApiToken,
 		type Device,
 		type SetupCode,
 	} from '@/api/admin';
 	import { message } from '@/api/lib';
 	import AdminTabs from '@/components/AdminTabs.svelte';
 	import Button from '@/components/Button.svelte';
+	import ApiTokens from '@/components/ApiTokens.svelte';
 	import { ago, formatDate, formatPlainDate, formatTime } from '@/lib/format';
 
-	const { list }: { list: Device[] } = $props();
+	const { list, tokens }: { list: Device[]; tokens: ApiToken[] } = $props();
 
 	// svelte-ignore state_referenced_locally
 	let all = $state<Device[]>(list);
@@ -101,28 +104,20 @@
 <AdminTabs active="devices" />
 
 {#if created}
-	<section class="key" aria-live="polite">
+	<section class="once" aria-live="polite">
 		<p class="eyebrow">Code for “{created.device.name}”</p>
-		<code class="n">{spaced(created.code)}</code>
-		<p class="key-text">
+		<code class="n code">{spaced(created.code)}</code>
+		<p>
 			Type these 6 digits into the Pfilomat app on the device. The code
 			works <b>once</b>
 			and until {until(created.expiresAt)}; it is only shown now. If it is
 			lost, choose “New code” at the device.
 		</p>
-		<div class="key-actions">
-			<button
-				type="button"
-				class="close"
-				onclick={() => (created = null)}
-			>
-				Done
-			</button>
-		</div>
+		<button type="button" onclick={() => (created = null)}>Done</button>
 	</section>
 {/if}
 
-<form class="card add" onsubmit={create}>
+<form class="card add-form" onsubmit={create}>
 	<label>
 		<span class="eyebrow">New device</span>
 		<input
@@ -148,9 +143,9 @@
 		No devices yet. Without a device no matches come in.
 	</p>
 {:else}
-	<ul class="devices">
+	<ul class="rows">
 		{#each all as d (d.id)}
-			<li class="card device">
+			<li class="card">
 				<div class="who">
 					<b>{d.name}</b>
 					<span class="muted">
@@ -226,73 +221,14 @@
 	</p>
 {/if}
 
+<ApiTokens list={tokens} />
+
 <style lang="scss">
-	.key {
-		display: flex;
-		flex-direction: column;
-		gap: 0.8rem;
-		margin-bottom: 1rem;
-		padding: 1.4rem 1.3rem;
-		border-radius: var(--radius);
-		border: var(--outline);
-		box-shadow: var(--shadow);
-		background: var(--dots), var(--green);
-		color: var(--on-green);
-
-		.eyebrow {
-			color: var(--on-green-soft);
-		}
-	}
-
-	code {
-		display: block;
-		padding: 0.8rem 1rem;
-		border-radius: var(--radius-small);
-		background-color: var(--ink);
-		color: var(--yellow);
+	/* the setup code big, to read out */
+	.code {
 		font-size: 3.4rem;
-		font-weight: 800;
 		letter-spacing: 0.08em;
 		text-align: center;
-		user-select: all;
-	}
-
-	.key-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-
-	.close {
-		padding: 0.6rem 1.2rem;
-		border-radius: 999px;
-		box-shadow: inset 0 0 0 2px var(--on-green-soft);
-		color: inherit;
-		font-weight: 800;
-	}
-
-	.key-text {
-		font-size: 0.9rem;
-
-		b {
-			color: var(--yellow);
-		}
-	}
-
-	.add {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 0.8rem;
-		margin-bottom: 1.4rem;
-		padding: 1.2rem 1.3rem;
-
-		label {
-			flex: 1 1 14rem;
-			display: flex;
-			flex-direction: column;
-			gap: 0.35rem;
-		}
 	}
 
 	.error {
@@ -305,36 +241,6 @@
 
 	.empty {
 		padding: 1.2rem 1.4rem;
-	}
-
-	.devices {
-		list-style: none;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.6rem;
-	}
-
-	.device {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem 1rem;
-		padding: 1rem 1.2rem;
-	}
-
-	.who {
-		flex: 1 1 14rem;
-		display: flex;
-		flex-direction: column;
-
-		b {
-			font-size: 1.1rem;
-			font-weight: 800;
-		}
-
-		span {
-			font-size: 0.85rem;
-		}
 	}
 
 	.actions {

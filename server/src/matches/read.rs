@@ -1,7 +1,11 @@
 //! What the webui reads: the ranking, a player, the list of matches and
 //! one match, all replayed from the stored inputs
 
+use jiff::tz::TimeZone;
+use jiff::{Timestamp, ToSpan as _};
+
 use super::*;
+use crate::tokens::StatsReader;
 
 /// Names and portraits of everyone who played
 struct Names {
@@ -149,7 +153,7 @@ struct PlayerSummary {
 /// Everyone who played, with their stats
 async fn players(
 	State(state): State<AppState>,
-	_authed: Authed,
+	_reader: StatsReader,
 ) -> Result<Json<Vec<PlayerSummary>>> {
 	let names = Names::load(&state.users, &state.matches)?;
 	let mut by_player: HashMap<PlayerRef, (Stats, i64)> = HashMap::new();
@@ -203,7 +207,7 @@ struct PlayerDetail {
 
 async fn player(
 	State(state): State<AppState>,
-	_authed: Authed,
+	_reader: StatsReader,
 	Path(key): Path<String>,
 ) -> Result<Json<PlayerDetail>> {
 	let p = PlayerRef::parse(&key)?;
@@ -275,11 +279,11 @@ const PAGE: usize = 30;
 
 async fn list(
 	State(state): State<AppState>,
-	authed: Authed,
+	reader: StatsReader,
 	Query(q): Query<ListQuery>,
 ) -> Result<Json<Vec<Summary>>> {
 	let names = Names::load(&state.users, &state.matches)?;
-	let archived = q.archived && state.users.user(authed.user_id)?.is_admin;
+	let archived = q.archived && reader.admin;
 	let mut all = state.matches.load(None)?;
 	// an id is a cursor that stays right when two matches came in the same
 	// second; looked for before the archived ones are left out, an admin
@@ -334,7 +338,7 @@ struct MatchDetail {
 
 async fn one(
 	State(state): State<AppState>,
-	authed: Authed,
+	reader: StatsReader,
 	Path(id): Path<String>,
 ) -> Result<Json<MatchDetail>> {
 	let names = Names::load(&state.users, &state.matches)?;
@@ -344,7 +348,7 @@ async fn one(
 		.into_iter()
 		.next()
 		.ok_or(Error::NotFound)?;
-	if m.archived && !state.users.user(authed.user_id)?.is_admin {
+	if m.archived && !reader.admin {
 		return Err(Error::NotFound);
 	}
 	let game = m
@@ -381,10 +385,127 @@ async fn one(
 	}))
 }
 
+/// The winner of the week, e.g. for the office display
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(super) struct WeekWinner {
+	pub name: String,
+	/// matches won this week
+	pub wins: u32,
+	/// ended matches played this week
+	pub matches: u32,
+	/// the 3 dart average over those matches, one decimal
+	pub average: f64,
+}
+
+impl Matches {
+	/// Who won the most of the ended matches received since `since`
+	/// (seconds), the better average over them breaks a tie; archived
+	/// matches don't count, guests count with their name
+	pub(super) fn week_winner(
+		&self,
+		users: &Users,
+		since: i64,
+	) -> Result<Option<WeekWinner>> {
+		let mut by_player: HashMap<PlayerRef, (u32, u32, Stats)> =
+			HashMap::new();
+		for m in self.load_where(None, Some(since))? {
+			if m.archived {
+				continue;
+			}
+			let Some(game) = m.game() else { continue };
+			if !game.ended {
+				continue;
+			}
+			let winner = game.winner();
+			for (i, p) in m.players.iter().enumerate() {
+				let e =
+					by_player.entry(p.clone()).or_insert((0, 0, Stats::new()));
+				if winner == Some(i) {
+					e.0 += 1;
+				}
+				e.1 += 1;
+				e.2.add(&Stats::of(&game, i));
+			}
+		}
+		let best = by_player
+			.into_iter()
+			.filter(|(_, (wins, ..))| *wins > 0)
+			// the key last, so a full tie doesn't flip between polls
+			.max_by(|(pa, a), (pb, b)| {
+				a.0.cmp(&b.0)
+					.then(a.2.average().total_cmp(&b.2.average()))
+					.then_with(|| pb.key().cmp(&pa.key()))
+			});
+		let Some((p, (wins, matches, stats))) = best else {
+			return Ok(None);
+		};
+		let names = Names::load(users, self)?;
+		Ok(Some(WeekWinner {
+			name: names.player(&p).name,
+			wins,
+			matches,
+			average: (stats.average() * 10.0).round() / 10.0,
+		}))
+	}
+}
+
+/// the week starts on Monday at midnight here
+const TIME_ZONE: &str = "Europe/Zurich";
+
+/// Monday 00:00 in Zurich of the week of `at`, in seconds
+fn week_start(at: Timestamp) -> Result<i64> {
+	let tz = TimeZone::get(TIME_ZONE)
+		.map_err(|e| Error::Internal(format!("time zone: {e}")))?;
+	let today = at.to_zoned(tz.clone()).date();
+	let monday = today
+		.checked_sub((today.weekday().to_monday_zero_offset() as i64).days())
+		.and_then(|d| d.to_zoned(tz))
+		.map_err(|e| Error::Internal(format!("week start: {e}")))?;
+	Ok(monday.timestamp().as_second())
+}
+
+#[derive(Debug, Serialize)]
+struct Week {
+	week: Option<WeekWinner>,
+}
+
+/// The winner of the week, `{"week": null}` without one
+async fn week(
+	State(state): State<AppState>,
+	_reader: StatsReader,
+) -> Result<Json<Week>> {
+	let since = week_start(Timestamp::now())?;
+	Ok(Json(Week {
+		week: state.matches.week_winner(&state.users, since)?,
+	}))
+}
+
 pub(super) fn routes() -> Router<AppState> {
 	Router::new()
+		.route("/stats/week", get(week))
 		.route("/players", get(players))
 		.route("/players/{key}", get(player))
 		.route("/matches", get(list))
 		.route("/matches/{id}", get(one))
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn week_starts_monday_in_zurich() {
+		// Thursday 17.12.2026 21:00 UTC: Monday 14.12. 00:00 in Zurich is
+		// Sunday 13.12. 23:00 UTC
+		let at: Timestamp = "2026-12-17T21:00:00Z".parse().unwrap();
+		let start: Timestamp = "2026-12-13T23:00:00Z".parse().unwrap();
+		assert_eq!(week_start(at).unwrap(), start.as_second());
+		// Sunday night in Zurich still belongs to that week
+		let at: Timestamp = "2026-12-20T22:30:00Z".parse().unwrap();
+		assert_eq!(week_start(at).unwrap(), start.as_second());
+		// Monday 00:30 in Zurich is the next one
+		let at: Timestamp = "2026-12-20T23:30:00Z".parse().unwrap();
+		let next: Timestamp = "2026-12-20T23:00:00Z".parse().unwrap();
+		assert_eq!(week_start(at).unwrap(), next.as_second());
+	}
 }

@@ -56,6 +56,11 @@ won the most of them (a match goes to the most legs, nobody on a tie), a tie
 broken by the better 3 dart average over the week. Guests count too, shown
 with their name.
 
+Every change to a token (made, switched on or off, removed) is logged with
+the admin and the ip, and never deleted, also not with the token. The
+webui doesn't show the log, an admin reads it with
+`GET /api/admin/tokens/log`.
+
 ## Running
 
 The server listens on `127.0.0.1:8080` by default and belongs behind a

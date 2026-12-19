@@ -11,6 +11,7 @@ use crate::app::{Device, sync_view};
 use crate::comic::Letters;
 use crate::model;
 use crate::theme::*;
+use crate::ui::Press;
 
 impl Device {
 	pub fn home(&mut self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -150,8 +151,7 @@ impl Device {
 						.bg(rgb(CARD))
 						.border(u(5.))
 						.border_color(rgb(INK))
-						.shadow(vec![hard(8.)])
-						.active(|s| s.shadow(vec![hard(2.)]))
+						.press(hard(8.), hard(2.))
 						.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
 							this.resume(cx)
 						}))

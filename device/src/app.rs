@@ -671,6 +671,10 @@ impl Render for Device {
 			None
 		};
 		let sheet = self.sheet_view(window, cx);
+		// a tapped button comes back up frame by frame
+		if crate::ui::pressing() {
+			window.request_animation_frame();
+		}
 
 		div()
 			.id("root")

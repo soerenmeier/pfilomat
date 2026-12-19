@@ -110,6 +110,12 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	box-shadow: 2px 2px 0 var(--ink);
 }
 .pick:active { transform: translate(4px, 4px); box-shadow: 4px 4px 0 var(--ink); }
+/* a press goes down at once, stays a moment and comes back slowly */
+.back, .cta, .btn, .arrow, .circle, .pick, .key {
+	transition: opacity .15s, transform .26s ease-out .18s, box-shadow .26s ease-out .18s;
+}
+.back:active, .cta:active, .btn:active, .arrow:active, .circle:active,
+.pick:active, .key:active { transition: opacity .15s; }
 
 /* ---------- Home ---------- */
 
@@ -351,7 +357,6 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	box-shadow: 10px 10px 0 var(--ink);
 	font-size: 52px;
 	font-weight: 900;
-	transition: opacity .15s;
 }
 
 .cta small { display: block; font-size: 32px; font-weight: 700; color: var(--yellow); margin-top: 4px; }
@@ -428,7 +433,6 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 @keyframes switching { from { transform: scaleX(0); } }
 
 .board.switching .waiting .next:first-child { background: var(--yellow); }
-.pad .key { transition: opacity .15s; }
 .pad.switching .key { opacity: .6; }
 
 .thrower-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; width: 250px; position: relative; z-index: 1; }

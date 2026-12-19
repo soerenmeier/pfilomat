@@ -9,7 +9,7 @@ use crate::app::{Device, Screen};
 use crate::comic::Art;
 use crate::model::PlayerId;
 use crate::theme::*;
-use crate::ui::{cta, round_button};
+use crate::ui::{Press, between, cta, round_button, sunk};
 
 /// the yellow of a picked card or the first row, with faint dots
 const PICKED_DOTS: f32 = 0.1;
@@ -84,12 +84,15 @@ impl Device {
 		for p in &self.people {
 			let place = self.order.iter().position(|o| *o == p.id);
 			let id = p.id.clone();
+			let el = player_element(&p.id);
+			let sunk = sunk(&el);
 			// the sticker is beside the card, not in it: gpui draws a
 			// border over the children
 			grid = grid.child(
 				div()
-					.id(player_element(&p.id))
+					.id(el)
 					.group("pick")
+					.tapped()
 					.relative()
 					.w_full()
 					.h(u(card_h))
@@ -107,7 +110,7 @@ impl Device {
 							}))
 							.border(u(5.))
 							.border_color(rgb(INK))
-							.shadow(vec![hard(8.)])
+							.shadow(vec![between(&hard(8.), &hard(3.), sunk)])
 							.group_active("pick", |s| s.shadow(vec![hard(3.)]))
 							.when(place.is_some(), |d| {
 								d.child(
@@ -224,8 +227,7 @@ impl Device {
 				.when(enabled, |d| {
 					d.bg(rgb(GREEN))
 						.border_color(rgb(INK))
-						.shadow(vec![hard(5.)])
-						.active(|s| s.shadow(vec![hard(1.)]))
+						.press(hard(5.), hard(1.))
 						.on_click(cx.listener(
 							move |this, _: &ClickEvent, _, cx| {
 								this.move_player(i, down, cx)

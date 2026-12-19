@@ -1,6 +1,6 @@
 [package]
 name = "pfilomat-device"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2024"
 # gpui 0.3 tracks the newest stable rust
 rust-version = "1.100"

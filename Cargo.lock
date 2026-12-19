@@ -4049,7 +4049,7 @@ dependencies = [
 
 [[package]]
 name = "pfilomat-device"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "gpui",
  "gpui_platform",

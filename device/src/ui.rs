@@ -80,16 +80,21 @@ pub trait Press {
 impl Press for Stateful<Div> {
 	fn tapped(self) -> Self {
 		let id = Element::id(&self).expect("a pressable element has an id");
+		let down_id = id.clone();
 		self.on_mouse_down(MouseButton::Left, move |_, _, _| {
 			TAP.set(Some(Tap {
-				id: id.clone(),
+				id: down_id.clone(),
 				down: Instant::now(),
 				up: None,
 			}))
 		})
-		.on_mouse_up(MouseButton::Left, |_, window, _| {
+		// a release also fires when the press began elsewhere: only end
+		// the tap of this element that is still down
+		.on_mouse_up(MouseButton::Left, move |_, window, _| {
 			TAP.with_borrow_mut(|tap| {
-				if let Some(tap) = tap {
+				if let Some(tap) =
+					tap.as_mut().filter(|t| t.id == id && t.up.is_none())
+				{
 					tap.up = Some(Instant::now());
 				}
 			});

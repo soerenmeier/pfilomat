@@ -572,7 +572,7 @@ impl Device {
 				}
 			}
 			// the guest's name gets its text through the input handler
-			// (`GuestInput`), from a keyboard and the on-screen one alike
+			// (`input.rs`), from a keyboard and the on-screen one alike
 			_ if self.sheet == Some(Sheet::Guest) => {}
 			_ => {
 				if let Some(c) = &k.key_char

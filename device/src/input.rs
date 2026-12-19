@@ -20,7 +20,8 @@ impl EntityInputHandler for Device {
 		_cx: &mut Context<Self>,
 	) -> Option<String> {
 		let utf16: Vec<u16> = self.field.encode_utf16().collect();
-		let range = range.start.min(utf16.len())..range.end.min(utf16.len());
+		let end = range.end.min(utf16.len());
+		let range = range.start.min(end)..end;
 		*adjusted = Some(range.clone());
 		Some(String::from_utf16_lossy(&utf16[range]))
 	}

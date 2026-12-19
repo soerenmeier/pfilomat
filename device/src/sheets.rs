@@ -252,8 +252,6 @@ impl Device {
 		};
 		let wide = land() && !top;
 		let panel = div()
-			.id("sheet")
-			.relative()
 			.w(u(if wide { 1640. } else { 1120. }))
 			.bg(rgb(CARD))
 			.text_color(rgb(INK))
@@ -264,9 +262,16 @@ impl Device {
 			.pt(u(130.))
 			.px(u(64.))
 			.pb(u(64.))
+			.child(body);
+		// the title beside the panel, not in it: gpui draws a border over
+		// the children. It sticks out of the box, so it occludes the
+		// overlay itself, else a tap on its top closes the sheet
+		let panel = div()
+			.id("sheet-box")
+			.relative()
 			.on_click(|_, _, cx| cx.stop_propagation())
-			.child(body)
-			.child(title.view().absolute().top(u(-84.)).left(u(46.)));
+			.child(panel)
+			.child(title.view().occlude().absolute().top(u(-84.)).left(u(46.)));
 		Some(
 			div().absolute().top_0().left_0().size_full().child(
 				div()

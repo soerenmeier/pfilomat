@@ -5,8 +5,8 @@
 use std::time::Duration;
 
 use gpui::{
-	Animation, AnimationExt, ClickEvent, Context, Div, Stateful, Window, div,
-	ease_out_quint, prelude::*, rgb, svg,
+	Animation, AnimationExt, ClickEvent, Context, Div, ElementInputHandler,
+	Stateful, Window, canvas, div, ease_out_quint, prelude::*, rgb, svg,
 };
 
 use crate::app::{CODE_LEN, Device, Sheet};
@@ -396,7 +396,20 @@ impl Device {
 			.flex()
 			.flex_col()
 			.gap(u(30.))
-			.child(field(&self.field, "Name", true))
+			.child(field(&self.field, "Name", true).relative().child({
+				// the field takes text input while the panel is open, so the
+				// on-screen keyboard comes up
+				let (focus, entity) = (self.focus.clone(), cx.entity());
+				canvas(
+					|_, _, _| {},
+					move |bounds, _, window, cx| {
+						let handler = ElementInputHandler::new(bounds, entity);
+						window.handle_input(&focus, handler, cx);
+					},
+				)
+				.absolute()
+				.size_full()
+			}))
 			.child(
 				div()
 					.flex()

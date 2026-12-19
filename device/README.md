@@ -32,8 +32,9 @@ on appends to the same match.
   `~/.local/share/pfilomat`
 
 The connect screen asks for the 6 digit setup code an admin makes in the
-webui, typed on its own number pad or a keyboard. Guest names are typed on a
-hardware keyboard; Ctrl+V pastes.
+webui, typed on its own number pad or a keyboard. Guest names are typed on
+the Surface's on-screen keyboard (gliss, it comes up while the guest field
+takes text input, `src/input.rs`) or a hardware keyboard; Ctrl+V pastes.
 
 ## Develop
 

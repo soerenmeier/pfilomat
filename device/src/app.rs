@@ -571,6 +571,9 @@ impl Device {
 					self.type_text(text.trim(), cx);
 				}
 			}
+			// the guest's name gets its text through the input handler
+			// (`input.rs`), from a keyboard and the on-screen one alike
+			_ if self.sheet == Some(Sheet::Guest) => {}
 			_ => {
 				if let Some(c) = &k.key_char
 					&& !(m.control || m.alt || m.platform)
@@ -608,7 +611,7 @@ impl Device {
 		cx.notify();
 	}
 
-	fn type_text(&mut self, text: &str, cx: &mut Context<Self>) {
+	pub fn type_text(&mut self, text: &str, cx: &mut Context<Self>) {
 		if !self.typing() {
 			return;
 		}

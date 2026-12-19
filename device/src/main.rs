@@ -9,6 +9,7 @@ mod config;
 mod dev;
 mod game;
 mod home;
+mod input;
 mod model;
 mod net;
 mod setup;

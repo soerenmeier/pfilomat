@@ -1,13 +1,110 @@
 //! Buttons and headers several screens share: comic outlines with hard
-//! shadows that shrink while pressed.
+//! shadows that shrink while pressed and come back slowly after a tap.
+
+use std::cell::RefCell;
+use std::time::{Duration, Instant};
 
 use gpui::{
-	Div, ElementId, SharedString, Stateful, Window, div, prelude::*, rgb, svg,
+	BoxShadow, Div, Element, ElementId, MouseButton, SharedString, Stateful,
+	Window, div, prelude::*, rgb, svg,
 };
 
 use crate::app::Device;
 use crate::comic::Letters;
 use crate::theme::*;
+
+/// How long a tapped button stays down at least, from the touch on
+const HOLD: Duration = Duration::from_millis(180);
+/// How long it then takes to come back up
+const BACK: Duration = Duration::from_millis(260);
+
+/// The last button touched: when the finger went down and up.
+struct Tap {
+	id: ElementId,
+	down: Instant,
+	up: Option<Instant>,
+}
+
+impl Tap {
+	/// When the button starts to come back up.
+	fn back(&self) -> Instant {
+		self.up.unwrap_or(self.down).max(self.down + HOLD)
+	}
+}
+
+thread_local! {
+	static TAP: RefCell<Option<Tap>> = const { RefCell::new(None) };
+}
+
+/// How far the last tap still holds the button `id` down after the finger
+/// left: 1 down, 0 up. While the finger is on it, `active` keeps it down.
+pub fn sunk(id: &ElementId) -> f32 {
+	TAP.with_borrow(|tap| {
+		let Some(tap) = tap.as_ref().filter(|t| &t.id == id) else {
+			return 0.;
+		};
+		let x = Instant::now()
+			.saturating_duration_since(tap.back())
+			.as_secs_f32()
+			/ BACK.as_secs_f32();
+		// eases out: quick at first, then settles
+		(1. - x.min(1.)).powi(2)
+	})
+}
+
+/// Whether a tapped button is still coming back up: the root view then
+/// asks for the next frame.
+pub fn pressing() -> bool {
+	TAP.with_borrow(|tap| {
+		tap.as_ref()
+			.is_some_and(|t| Instant::now() < t.back() + BACK)
+	})
+}
+
+/// The shadow between `rest` (0) and `down` (1).
+pub fn between(rest: &BoxShadow, down: &BoxShadow, t: f32) -> BoxShadow {
+	let mut s = rest.clone();
+	s.offset.x = rest.offset.x + (down.offset.x - rest.offset.x) * t;
+	s.offset.y = rest.offset.y + (down.offset.y - rest.offset.y) * t;
+	s
+}
+
+pub trait Press {
+	/// Remembers the taps on this element for `sunk`.
+	fn tapped(self) -> Self;
+	/// A hard shadow `rest` that goes `down` while pressed and stays down
+	/// a moment after a tap, so even a quick one shows.
+	fn press(self, rest: BoxShadow, down: BoxShadow) -> Self;
+}
+
+impl Press for Stateful<Div> {
+	fn tapped(self) -> Self {
+		let id = Element::id(&self).expect("a pressable element has an id");
+		self.on_mouse_down(MouseButton::Left, move |_, _, _| {
+			TAP.set(Some(Tap {
+				id: id.clone(),
+				down: Instant::now(),
+				up: None,
+			}))
+		})
+		.on_mouse_up(MouseButton::Left, |_, window, _| {
+			TAP.with_borrow_mut(|tap| {
+				if let Some(tap) = tap {
+					tap.up = Some(Instant::now());
+				}
+			});
+			window.refresh();
+		})
+	}
+
+	fn press(self, rest: BoxShadow, down: BoxShadow) -> Self {
+		let id = Element::id(&self).expect("a pressable element has an id");
+		let now = between(&rest, &down, sunk(&id));
+		self.tapped()
+			.shadow(vec![now])
+			.active(move |s| s.shadow(vec![down.clone()]))
+	}
+}
 
 /// A round green button with an icon (back, home).
 pub fn round_button(
@@ -27,8 +124,7 @@ pub fn round_button(
 		.bg(rgb(GREEN))
 		.border(u(5.))
 		.border_color(rgb(INK))
-		.shadow(vec![hard(6.)])
-		.active(|s| s.shadow(vec![hard(2.)]))
+		.press(hard(6.), hard(2.))
 		.child(
 			svg()
 				.path(SharedString::from(format!("icons/{icon}.svg")))
@@ -58,9 +154,8 @@ pub fn cta(
 		.text_color(rgb(CARD))
 		.border(u(6.))
 		.border_color(rgb(INK))
-		.shadow(vec![hard(10.)])
-		.when(!enabled, |d| d.opacity(0.3))
-		.when(enabled, |d| d.active(|s| s.shadow(vec![hard(3.)])))
+		.when(!enabled, |d| d.shadow(vec![hard(10.)]).opacity(0.3))
+		.when(enabled, |d| d.press(hard(10.), hard(3.)))
 		.child(text(label, 52., 900.).line_height(u(58.)))
 		.children(
 			small.map(|s| text(s, 32., 700.).text_color(rgb(YELLOW)).mt(u(2.))),
@@ -111,8 +206,7 @@ pub fn btn(
 		.text_color(rgb(fg))
 		.border(u(border))
 		.border_color(rgb(edge))
-		.shadow(vec![drop(shadow)])
-		.active(move |s| s.shadow(vec![drop(2.)]))
+		.press(drop(shadow), drop(2.))
 		.child(text(label, size, 900.).text_center())
 }
 

@@ -15,6 +15,8 @@ use gpui::{
 	rgba,
 };
 
+use crate::ui::Press;
+
 pub const PAPER: u32 = 0xfbf1d6;
 pub const PAPER_2: u32 = 0xf1e2b8;
 pub const CARD: u32 = 0xfffaf0;
@@ -99,7 +101,7 @@ pub fn lift(y: f32) -> BoxShadow {
 pub const DOTS: f32 = 0.31;
 
 /// A key of a keypad: a card with an ink border and a lift that goes down
-/// when pressed, dimmed while the pad waits.
+/// when pressed and comes back slowly, dimmed while the pad waits.
 pub fn pad_key(
 	id: impl Into<ElementId>,
 	bg: u32,
@@ -114,9 +116,8 @@ pub fn pad_key(
 		.border(u(4.))
 		.border_color(rgb(INK))
 		.rounded(u(18.))
-		.shadow(vec![lift(6.)])
 		.when(dimmed, |d| d.opacity(0.6))
-		.active(|s| s.shadow(vec![lift(1.)]))
+		.press(lift(6.), lift(1.))
 }
 
 /// The 6 px ink edge of a keypad towards the rest: left turned, on top

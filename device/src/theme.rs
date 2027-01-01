@@ -263,9 +263,10 @@ pub fn avg(average: f64) -> String {
 	format!("{average:.1}")
 }
 
-/// A rate, a dash when there is none
+/// A rate, a dash when there is none. Halves go up like in the web app,
+/// the format alone rounds them to even.
 pub fn percent(rate: Option<f64>) -> String {
-	rate.map_or("–".into(), |r| format!("{r:.0}%"))
+	rate.map_or("–".into(), |r| format!("{:.0}%", r.round()))
 }
 
 #[cfg(test)]
@@ -278,5 +279,12 @@ mod tests {
 		assert_eq!(initials("anna"), "A");
 		assert_eq!(initials("a b c"), "AB");
 		assert_eq!(initials(""), "");
+	}
+
+	#[test]
+	fn percent_of_rates() {
+		assert_eq!(percent(Some(12.5)), "13%");
+		assert_eq!(percent(Some(100.0)), "100%");
+		assert_eq!(percent(None), "–");
 	}
 }

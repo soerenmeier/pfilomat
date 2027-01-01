@@ -154,7 +154,7 @@ impl Stats {
 	/// checkouts per dart at a finish in percent, None without such a dart
 	pub fn checkout_rate(&self) -> Option<f64> {
 		(self.double_tries > 0)
-			.then(|| self.checkouts as f64 / self.double_tries as f64 * 100.0)
+			.then_some(self.checkouts as f64 / self.double_tries as f64 * 100.0)
 	}
 }
 

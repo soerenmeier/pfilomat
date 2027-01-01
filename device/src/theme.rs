@@ -263,6 +263,11 @@ pub fn avg(average: f64) -> String {
 	format!("{average:.1}")
 }
 
+/// A rate, a dash when there is none
+pub fn percent(rate: Option<f64>) -> String {
+	rate.map_or("–".into(), |r| format!("{r:.0}%"))
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;

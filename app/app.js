@@ -552,6 +552,8 @@ function record(r, input) {
 const player = () => match.order[match.cur];
 const visitSum = (m = match) => m.darts.reduce((s, d) => s + d.pts, 0);
 const avg = (p, d) => (d ? (p / d) * 3 : 0).toFixed(1);
+// checkouts per dart at a finish, a dash without such a dart
+const percent = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
 
 function dartLabel(d) {
 	if (d.pts === 0) return '0';
@@ -563,7 +565,7 @@ function dartLabel(d) {
 // and rebuild() plays the inputs of a match from the server with them.
 
 function newMatch(start, doubleOut, order) {
-	const stat = () => ({ points: 0, darts: 0, high: 0, tons: 0, legPoints: 0, legDarts: 0, legHigh: 0 });
+	const stat = () => ({ points: 0, darts: 0, high: 0, tons: 0, tries: 0, outs: 0, legPoints: 0, legDarts: 0, legHigh: 0, legTries: 0 });
 	return {
 		mode: start,
 		doubleOut,
@@ -594,9 +596,24 @@ function addDart(m, v, mult) {
 	return m.darts.length === 3 ? 'visit' : 'next';
 }
 
+// one dart could finish, like finishable_with_one in core
+function finishable(rest, doubleOut) {
+	if (rest === 50 || (rest <= 40 && rest % 2 === 0)) return true;
+	return !doubleOut && (rest <= 20 || rest === 25 || (rest <= 60 && rest % 3 === 0));
+}
+
+// before the visit is taken from the score
 function count(m, id, bust) {
 	const st = m.stats[id];
 	const sum = visitSum(m);
+	let rest = m.scores[id];
+	for (const d of m.darts) {
+		if (finishable(rest, m.doubleOut)) {
+			st.tries++;
+			st.legTries++;
+		}
+		rest -= d.pts;
+	}
 	st.darts += m.darts.length;
 	st.legDarts += m.darts.length;
 	if (bust) return;
@@ -624,6 +641,7 @@ function legWon(m) {
 	const id = m.order[m.cur];
 	m.won = { id, finish: m.scores[id], darts: m.darts.map(dartLabel) };
 	count(m, id, false);
+	m.stats[id].outs++;
 	m.scores[id] = 0;
 	m.darts = [];
 	m.legs[id]++;
@@ -638,7 +656,7 @@ function startNextLeg(m) {
 	m.won = null;
 	for (const id of m.order) {
 		m.scores[id] = m.mode;
-		Object.assign(m.stats[id], { legPoints: 0, legDarts: 0, legHigh: 0 });
+		Object.assign(m.stats[id], { legPoints: 0, legDarts: 0, legHigh: 0, legTries: 0 });
 	}
 }
 
@@ -968,10 +986,10 @@ function table() {
 		return `<tr><td>${esc(person(id).name)}</td>
 			<td class="${won === lead && lead ? 'lead' : ''}">${won}</td>
 			<td>${avg(st.points, st.darts)}</td><td>${st.high}</td>
-			<td>${st.tons}</td></tr>`;
+			<td>${st.tons}</td><td>${percent(st.outs, st.tries)}</td></tr>`;
 	}).join('');
 	return `<table class="table"><tr><th>Player</th><th>Legs</th>
-		<th>Ø Game</th><th>Best</th><th>100+</th></tr>${rows}</table>`;
+		<th>Ø Game</th><th>Best</th><th>100+</th><th>Out</th></tr>${rows}</table>`;
 }
 
 function renderWon(id, finish, darts) {
@@ -990,6 +1008,7 @@ function renderWon(id, finish, darts) {
 			<div class="fact"><b>${st.legDarts}</b><small>Darts</small></div>
 			<div class="fact"><b>${avg(st.legPoints, st.legDarts)}</b><small>Ø Leg</small></div>
 			<div class="fact"><b>${st.legHigh}</b><small>Best visit</small></div>
+			<div class="fact"><b>${percent(1, st.legTries)}</b><small>Checkout</small></div>
 		</div>
 		${match.order.length > 1 ? table() : ''}
 		<div class="won-actions">

@@ -290,6 +290,8 @@ pub struct Won {
 	pub leg_darts: u32,
 	pub leg_average: f64,
 	pub leg_high: u32,
+	/// see `Stats::checkout_rate`
+	pub leg_checkout: Option<f64>,
 	/// who begins the next leg
 	pub next: usize,
 }
@@ -307,6 +309,7 @@ pub fn won(game: &Game) -> Option<Won> {
 		leg_darts: stats.darts,
 		leg_average: stats.average(),
 		leg_high: stats.high_visit,
+		leg_checkout: stats.checkout_rate(),
 		next: game.legs.len() % game.players,
 	})
 }
@@ -319,6 +322,8 @@ pub struct Row {
 	pub average: f64,
 	pub high: u32,
 	pub tons: u32,
+	/// see `Stats::checkout_rate`
+	pub checkout: Option<f64>,
 }
 
 pub fn table(game: &Game) -> Vec<Row> {
@@ -332,6 +337,7 @@ pub fn table(game: &Game) -> Vec<Row> {
 				average: s.average(),
 				high: s.high_visit,
 				tons: s.tons,
+				checkout: s.checkout_rate(),
 			}
 		})
 		.collect()
@@ -433,10 +439,12 @@ mod tests {
 		assert_eq!((w.winner, w.finish, w.leg_darts), (0, 121, 6));
 		assert_eq!(w.darts, vec!["T20", "T20", "1"]);
 		assert_eq!(w.next, 1);
+		assert_eq!(w.leg_checkout, Some(100.0));
 		let t = table(&m.game());
 		assert_eq!(t[0].legs, 1);
 		assert_eq!(t[0].tons, 2);
 		assert_eq!(t[1].average, 0.0);
+		assert_eq!(t[1].checkout, None);
 		assert!(!m.deletable());
 		// undo goes back into the leg
 		assert!(m.push(Input::Undo));

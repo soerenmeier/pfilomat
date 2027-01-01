@@ -150,6 +150,12 @@ impl Stats {
 	pub fn first9_average(&self) -> f64 {
 		avg(self.first9_points, self.first9_darts)
 	}
+
+	/// checkouts per dart at a finish in percent, None without such a dart
+	pub fn checkout_rate(&self) -> Option<f64> {
+		(self.double_tries > 0)
+			.then(|| self.checkouts as f64 / self.double_tries as f64 * 100.0)
+	}
 }
 
 fn avg(points: u32, darts: u32) -> f64 {
@@ -211,12 +217,14 @@ mod tests {
 		// at 40: the last dart of the first visit, the miss and the D20
 		assert_eq!(a.double_tries, 3);
 		assert_eq!(a.checkouts, 1);
+		assert_eq!(a.checkout_rate().map(f64::round), Some(33.0));
 		assert_eq!(a.hits[20], [0, 1, 1]);
 		assert_eq!(a.hits[0], [2, 0, 0]);
 		let b = Stats::of(&g, 1);
 		assert_eq!(b.darts, 3);
 		assert_eq!(b.legs, 1);
 		assert_eq!(b.legs_won, 0);
+		assert_eq!(b.checkout_rate(), None);
 
 		let mut sum = Stats::new();
 		sum.add(&a);

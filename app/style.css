@@ -703,7 +703,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .won-body.many .won-title { margin-top: 50px; font-size: 96px; }
 .won-body.many .facts { margin-top: 40px; }
 .won-body.many .fact { padding: 20px 10px; }
-.won-body.many .fact b { font-size: 96px; }
+.won-body.many .fact b { font-size: 80px; }
 .won-body.many .table { margin-top: 30px; font-size: 30px; }
 .won-body.many .table td, .won-body.many .table th { padding: 12px 8px; }
 .won-face .gface { font-size: 220px; padding-top: 20px; }
@@ -748,7 +748,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 	margin-top: 60px;
 	width: 100%;
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(4, 1fr);
 	background: var(--card);
 	color: var(--ink);
 	border: 6px solid var(--ink);
@@ -759,7 +759,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 .fact { padding: 30px 10px 26px; text-align: center; }
 .fact + .fact { border-left: 5px solid var(--ink); }
-.fact b { display: block; font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 120px; line-height: 1; color: var(--ink); }
+.fact b { display: block; font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 96px; line-height: 1; color: var(--ink); }
 .fact small { display: block; margin-top: 6px; font-size: 28px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
 
 .table { width: 100%; margin-top: 50px; border-collapse: collapse; font-size: 38px; }
@@ -1050,6 +1050,8 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .land .won-stamp { top: 250px; margin-left: 130px; font-size: 100px; white-space: nowrap; }
 .land .won-title { margin-top: 80px; font-size: 88px; white-space: nowrap; }
 .land .facts { margin-top: 0; }
+.land .fact b { font-size: 80px; }
+.land .fact small { font-size: 24px; }
 .land .table { margin-top: 40px; }
 .land .won-actions { margin-top: 60px; }
 .land .won-body.many .won-face { width: 300px; height: 300px; }

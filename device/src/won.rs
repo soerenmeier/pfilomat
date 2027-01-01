@@ -14,8 +14,8 @@ use crate::theme::*;
 use crate::ui::{Btn, btn};
 
 /// The table of the leg won screen and the leave panel: legs, the match
-/// average, the highest visit and the visits of 100 and more. `paper` for
-/// the panel: ink on paper, the numbers in the comic font.
+/// average, the highest visit, the visits of 100 and more and the checkout
+/// rate. `paper` for the panel: ink on paper, the numbers in the comic font.
 pub fn table(
 	rows: &[Row],
 	names: &[String],
@@ -25,7 +25,7 @@ pub fn table(
 ) -> Div {
 	let lead = rows.iter().map(|r| r.legs).max().unwrap_or(0);
 	// parts of the width, the name gets the rest
-	let widths = [0.14, 0.2, 0.18, 0.14];
+	let widths = [0.11, 0.18, 0.13, 0.13, 0.15];
 	let cell = |w: f32| div().flex_none().w(relative(w)).flex().justify_end();
 	let line = |first: bool| {
 		div()
@@ -46,7 +46,7 @@ pub fn table(
 	} else {
 		rgba_hsla(0xfffaf0b3)
 	};
-	let head = ["Legs", "Ø Game", "Best", "100+"];
+	let head = ["Legs", "Ø Game", "Best", "100+", "Out"];
 	let mut t =
 		div()
 			.w_full()
@@ -65,6 +65,7 @@ pub fn table(
 			avg(r.average),
 			r.high.to_string(),
 			r.tons.to_string(),
+			percent(r.checkout),
 		];
 		let mut l = line(false).text_size(u(size)).font_weight(weight(900.));
 		l = l.child(
@@ -240,9 +241,13 @@ impl Device {
 				.px(u(10.))
 				.when(!first, |d| d.border_l(u(5.)).border_color(rgb(INK)))
 				.child(
-					num(v, if many { 96. } else { 120. }).text_color(rgb(INK)),
+					num(v, if many || turned { 80. } else { 96. })
+						.text_color(rgb(INK)),
 				)
-				.child(caps(l, 28., 900., 0.12).text_color(rgb(RED)))
+				.child(
+					caps(l, if turned { 24. } else { 28. }, 900., 0.12)
+						.text_color(rgb(RED)),
+				)
 		};
 		let facts = div()
 			.w_full()
@@ -255,7 +260,8 @@ impl Device {
 			.shadow(vec![hard(8.)])
 			.child(fact(w.leg_darts.to_string(), "Darts", true))
 			.child(fact(avg(w.leg_average), "Ø Leg", false))
-			.child(fact(w.leg_high.to_string(), "Best visit", false));
+			.child(fact(w.leg_high.to_string(), "Best visit", false))
+			.child(fact(percent(w.leg_checkout), "Checkout", false));
 		let table = (n > 1).then(|| {
 			div()
 				.w_full()

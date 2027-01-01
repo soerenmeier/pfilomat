@@ -78,15 +78,10 @@ struct StatsOut {
 
 impl From<Stats> for StatsOut {
 	fn from(stats: Stats) -> Self {
-		let checkout_rate = if stats.double_tries == 0 {
-			0.0
-		} else {
-			stats.checkouts as f64 / stats.double_tries as f64 * 100.0
-		};
 		Self {
 			average: stats.average(),
 			first9_average: stats.first9_average(),
-			checkout_rate,
+			checkout_rate: stats.checkout_rate().unwrap_or(0.0),
 			stats,
 		}
 	}
